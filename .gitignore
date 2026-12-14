@@ -1,0 +1,3 @@
+# Ignore .env files and variants at any directory level
+.env
+.env.*
