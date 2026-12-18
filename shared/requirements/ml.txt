@@ -1,4 +1,4 @@
-# Training and exporting a ranking model (chapter 7).
+# Training a ranking model (chapter 6) and exporting one (chapter 7).
 -r base.txt
 lightgbm>=4.6.0
 onnxmltools>=1.16.0

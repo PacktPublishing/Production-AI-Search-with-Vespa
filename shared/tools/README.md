@@ -19,7 +19,7 @@ difference between two chapters' packages is what that chapter added.
 | `embed_offline.py` | chapter 4 | yes | Computes the document vectors yourself, instead of letting Vespa do it |
 | `memory.py` | chapter 4 | yes | What the index costs in memory and on disk, read once it has settled |
 | `compare.py` | chapter 4 | yes | Puts evaluation reports side by side: tables, brackets on every difference, the verdict word (chapter 3 ships its own copy with a grid block) |
-| `models.py` | chapter 6 | yes | Fetches a pinned model file by URL and commit, and verifies it by hash |
+| `models.py` | chapter 7 | yes | Fetches a pinned model file by URL and commit, and verifies it by hash |
 | `hf.py` | chapter 2 | no | Reads a Hugging Face parquet dataset over HTTP range requests, so a build fetches the columns it needs rather than the 2.5 GB file |
 | `gains.py` | chapter 2 | no | ESCI relevance labels and the two gain mappings in circulation |
 | `metrics.py` | chapter 3 | no | Retrieval metrics, implemented here rather than imported |

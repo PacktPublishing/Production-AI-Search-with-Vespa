@@ -1,15 +1,15 @@
 """Fetch a pinned model file by URL and commit, and verify it by hash.
 
 `embed_offline.py`'s `MODELS` dict fetches the book's one retrieval embedder.
-Nothing fetches the reranker add-ons - chapter 6's cross-encoder ONNX export
+Nothing fetches the reranker add-ons - chapter 7's cross-encoder ONNX export
 has sat in `shared/cache/models/` since it was put there by hand, with no
 tool that produced it and
 no check that its bytes are the ones the pinned commit serves
-(`docs/pins.md`). This is that tool, for the one model chapter 6 needs; a
+(`docs/pins.md`). This is that tool, for the one model chapter 7 needs; a
 later chapter's model is a second entry in `MODELS`, not a second file.
 
     python shared/tools/models.py fetch --model cross --into shared/cache/models
-    python shared/tools/models.py --check chapters/ch06/app/models/cross_encoder.onnx
+    python shared/tools/models.py --check chapters/ch07/app/models/cross_encoder.onnx
 
 `fetch` skips the download when a file with the pinned sha256 is already at
 the destination, and refuses - deleting the partial file - when a download
@@ -25,7 +25,7 @@ from pathlib import Path
 
 import requests
 
-# One entry today - chapter 6's cross-encoder. The filename is the underscore
+# One entry today - chapter 7's cross-encoder. The filename is the underscore
 # spelling because Vespa refuses a hyphen in a model file name (the schema
 # declares `file: models/cross_encoder.onnx`), which is
 # not the name Hugging Face's URL ends in, so the two are recorded separately

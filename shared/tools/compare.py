@@ -19,6 +19,9 @@ afterwards: a block is whatever the documented command puts on stdout:
 | `comparison` | every difference against the baseline, ndcg@10 and recall@100 each with its bracket | quality |
 | `prefixes` | the three prefix runs against the right one | quality |
 | `headline` | one run on its own, plus its distance from the floor | quality |
+| `candidates` | per run, the hits asked for and how many documents each query matched (`totalCount`) | count |
+| `latency-tail` | per run, client p50 / p95 / p99 / max beside Vespa's own p50 | cost |
+| `unjudged` | per run, returned hits with no judgement in the top ten and above the first judged relevant one; each against the baseline query by query, with its bracket | count |
 
 The first two are separate blocks because a reader re-running a command
 reproduces our ndcg and does **not** reproduce our latency, so the two cannot
@@ -225,8 +228,153 @@ def headline_block(runs: dict[str, dict], comparisons: dict[str, dict],
             + "".join(f"| {k} | {v} |\n" for k, v in rows))
 
 
+def _require(runs: dict[str, dict], key: str, block: str) -> None:
+    """Refuse, naming the file, a report that lacks what `block` prints."""
+    missing = [r["_path"] for r in runs.values() if key not in r]
+    if missing:
+        raise SystemExit(f"--block {block} needs `{key}` in every report; "
+                         f"missing from: {', '.join(missing)}. It comes from "
+                         f"the current `evaluate.py` - measure the run again.")
+
+
+def candidates_block(runs: dict[str, dict], display: dict[str, str]) -> str:
+    """How many documents each query matched, per run: `totalCount`, the
+    candidates the first phase scored and so the most any later phase can
+    rerank. Beside the hits the request asked for, because the count
+    depends on it: weakAnd's target follows `hits`."""
+    out = ["| run | hits requested | candidates per query: min | median | "
+           "mean | p95 | max |", "|---|---|---|---|---|---|---|"]
+    for label, report in runs.items():
+        tc = report["total_count"] or {}
+        cells = [f"{tc[k]:,}" if isinstance(tc.get(k), int) else
+                 (f"{tc[k]:,.1f}" if tc.get(k) is not None else metrics.NOTHING)
+                 for k in ("min", "median", "mean", "p95", "max")]
+        out.append(f"| {named(label, display)} | {report['hits_requested']:,} | "
+                   + " | ".join(cells) + " |")
+    return "\n".join(out) + "\n"
+
+
+LATENCY_TAIL_CAPTION = (
+    "_Client latency, each figure the median over the measured passes of "
+    "that pass's own. The last column is Vespa's own reported time "
+    "(searchtime), measured inside the engine: it leaves out the query "
+    "embedding and the network, and the rows are not ranked by it._")
+
+
+def latency_tail_block(runs: dict[str, dict], display: dict[str, str]) -> str:
+    """The tail of each run's client latency, with Vespa's own p50 beside
+    it - never instead of it. p99 is printed by the rule chapter 7's sweep
+    blocks print it by (`metrics.p99_by_jitter`: only when the measured
+    passes' own p99s agree within 30%), a dash otherwise, with the same
+    footnote."""
+    out = [textwrap.fill(LATENCY_TAIL_CAPTION, 79), "",
+           "| run | hits | p50 | p95 | p99 | max | Vespa-reported p50 |",
+           "|---|---|---|---|---|---|---|"]
+    jittery: list[str] = []
+    too_few: list[str] = []
+    for label, report in runs.items():
+        lat = report["scores"].get("latency_ms", {})
+        rule = metrics.p99_by_jitter(
+            report.get("latency_conditions", {}).get("per_pass_p99_ms", []))
+        if rule["p99"] is None:
+            (too_few if rule["p99_jitter"] is None else jittery).append(
+                named(label, display))
+        vespa = report.get("latency_ms_vespa_reported", {})
+        out.append(f"| {named(label, display)} | {report['hits_requested']:,} | "
+                   f"{metrics.fmt_latency(lat.get('p50'))} | "
+                   f"{metrics.fmt_latency(lat.get('p95'))} | "
+                   f"{metrics.fmt_latency(rule['p99'])} | "
+                   f"{metrics.fmt_latency(lat.get('max'))} | "
+                   f"{metrics.fmt_latency(vespa.get('p50'))} |")
+    text = "\n".join(out) + "\n"
+    if jittery:
+        text += (f"\np99 not reported for {', '.join(jittery)}: 3-pass jitter "
+                 f"exceeded the 30% cutoff.\n")
+    if too_few:
+        text += (f"\np99 not reported for {', '.join(too_few)}: fewer than two "
+                 f"measured passes with a positive p99.\n")
+    return text + "\n" + textwrap.fill(WARM_NOTE, 79) + "\n"
+
+
+UNJUDGED_KEYS = (("per_query_unjudged_in_top_10", "in_top_10",
+                  "unjudged in the top ten"),
+                 ("per_query_unjudged_above_first_relevant", "above_first_relevant",
+                  "unjudged above the first relevant"))
+
+
+def unjudged_deltas(runs: dict[str, dict], baseline: str) -> dict[str, dict]:
+    """Per run but the baseline, the per-query paired difference of each
+    count against the baseline's (`metrics.bootstrap_delta`, the comparison
+    block's seed and resamples), over the queries both runs have a count
+    for - `above_first_relevant` has none where no judged relevant product
+    was returned."""
+    out: dict[str, dict] = {}
+    for label in sorted(runs):
+        if label == baseline:
+            continue
+        out[label] = {}
+        for key, name, _ in UNJUDGED_KEYS:
+            base = {q: v for q, v in runs[baseline][key].items() if v is not None}
+            theirs = {q: v for q, v in runs[label][key].items() if v is not None}
+            out[label][name] = metrics.bootstrap_delta(base, theirs)
+    return out
+
+
+UNJUDGED_CAPTION = (
+    "_Returned hits that carry no judgement for their query, counted per "
+    "query: in the top ten, and ranked above the first judged relevant hit "
+    "(over the queries where one was returned). Every score in this book "
+    "counts an unjudged hit as not relevant; these say how many there are, "
+    "not whether they are relevant._")
+
+
+def unjudged_block(runs: dict[str, dict], deltas: dict[str, dict],
+                   baseline: str, display: dict[str, str]) -> str:
+    """Per run, mean / median and queries-with-any of both counts; then each
+    run against the baseline, query by query, bracketed."""
+    out = [textwrap.fill(UNJUDGED_CAPTION, 79), "",
+           "| run | queries | unjudged in the top ten: mean | median | "
+           "queries with any | queries with a relevant hit returned | "
+           "unjudged above the first relevant: mean | median | queries with any |",
+           "|---|---|---|---|---|---|---|---|---|"]
+    for label, report in runs.items():
+        top = report["unjudged"]["in_top_10"]
+        above = report["unjudged"]["above_first_relevant"]
+        def num(v):
+            return metrics.NOTHING if v is None else (
+                f"{v:,}" if isinstance(v, int) else f"{v:,.2f}")
+        out.append(f"| {named(label, display)} | {top['queries']:,} | "
+                   f"{num(top['mean'])} | {num(top['median'])} | "
+                   f"{top['queries_with_any']:,} | {above['queries']:,} | "
+                   f"{num(above['mean'])} | {num(above['median'])} | "
+                   f"{above['queries_with_any']:,} |")
+    text = "\n".join(out) + "\n"
+    if deltas:
+        names = {k: named(k, display) for k in deltas}
+        width = max(len(v) for v in names.values())
+        lines = []
+        for label in sorted(deltas):
+            d = deltas[label]
+            lines.append(f"{names[label]:<{width}}   in the top ten "
+                         f"{metrics.fmt_delta(d['in_top_10'])}   above the first "
+                         f"relevant {metrics.fmt_delta(d['above_first_relevant'])}")
+        n = {label: deltas[label]["above_first_relevant"].get("n")
+             for label in deltas if deltas[label]["above_first_relevant"]}
+        text += ("\n" + textwrap.fill(
+            f"Against {named(baseline, display)}, the per-query difference (a "
+            f"positive one means more unjudged hits), 95% interval over 2000 "
+            f"resamples:", 79) + "\n\n```\n" + "\n".join(lines) + "\n```\n")
+        if n:
+            text += ("\n" + textwrap.fill(
+                "The second bracket is over the queries where both runs "
+                "returned a judged relevant hit: " + ", ".join(
+                    f"{named(k, display)} {v:,}" for k, v in sorted(n.items()))
+                + ".", 79) + "\n")
+    return text
+
+
 BLOCKS = ("evaluations", "evaluations-latency", "comparison", "prefixes",
-          "headline")
+          "headline", "candidates", "latency-tail", "unjudged")
 
 
 def render_block(block: str, runs: dict[str, dict], comparisons: dict[str, dict],
@@ -240,6 +388,15 @@ def render_block(block: str, runs: dict[str, dict], comparisons: dict[str, dict]
         return comparison_block(comparisons, recall_comparisons or {}, display)
     if block == "prefixes":
         return prefixes_block(runs, comparisons, baseline)
+    if block == "candidates":
+        _require(runs, "total_count", block)
+        return candidates_block(runs, display)
+    if block == "latency-tail":
+        return latency_tail_block(runs, display)
+    if block == "unjudged":
+        _require(runs, "per_query_unjudged_in_top_10", block)
+        return unjudged_block(runs, unjudged_deltas(runs, baseline), baseline,
+                              display)
     if not headline:
         raise SystemExit(
             f"--block headline needs --headline <label> saying which run is "
@@ -327,6 +484,8 @@ def main() -> int:
         raise SystemExit(f"--baseline {baseline!r} is not one of the runs "
                          f"loaded: {sorted(runs)}")
 
+    if args.block == "unjudged":
+        _require(runs, "per_query_unjudged_in_top_10", args.block)
     unknown = sorted(set(display) - set(runs))
     if unknown:
         raise SystemExit(f"--label names runs that were not loaded: {unknown}. "
@@ -437,6 +596,11 @@ def main() -> int:
             # in the report too (it was once stdout-only, so every
             # recall verdict a chapter quoted had no report behind it).
             "recall100_vs_baseline": recall_comparisons,
+            # Only for `--block unjudged`: each run's two unjudged counts
+            # against the baseline's, query by query (other blocks' reports
+            # keep the shape they had).
+            **({"unjudged_vs_baseline": unjudged_deltas(runs, baseline)}
+               if args.block == "unjudged" else {}),
         }, indent=2) + "\n")
         print(f"\nwrote {args.out}", file=sys.stderr)
 

@@ -181,6 +181,56 @@ def bootstrap_delta(a: dict[str, float], b: dict[str, float],
             "significant": lo > 0 or hi < 0, "n": n}
 
 
+# A p99 is printed only when the measured passes agree on it: the largest
+# pass's p99 within 30% of the smallest's. A few hundred queries put a p99 on
+# the third- or fourth-slowest request, which one busy moment on the machine
+# can move by more than any difference between two profiles.
+P99_JITTER_CUTOFF = 0.30
+
+
+def p99_by_jitter(p99_values: list[float]) -> dict:
+    """The p99 rule over each measured pass's own p99: `p99` (the median),
+    `p99_jitter` (max / min - 1) and `p99_reason`. At or under the cutoff the
+    median is reported; over it, or with fewer than two passes, `p99` is
+    `None` and `p99_reason` says why - a cell a block prints as a dash."""
+    out: dict = {}
+    if len(p99_values) < 2 or min(p99_values) <= 0:
+        out["p99"] = None
+        out["p99_jitter"] = None
+        out["p99_reason"] = "fewer than two measured passes with a positive p99"
+        return out
+    jitter = round(max(p99_values) / min(p99_values) - 1, 3)
+    out["p99_jitter"] = jitter
+    if jitter <= P99_JITTER_CUTOFF:
+        out["p99"] = round(statistics.median(p99_values), 2)
+        out["p99_reason"] = None
+    else:
+        out["p99"] = None
+        out["p99_reason"] = (f"3-pass jitter {jitter:.0%} exceeds the 30% cutoff")
+    return out
+
+
+def latency_stats(client_ms_per_pass: list[list[float]]) -> dict:
+    """p50 / p95 (always) and p99 (only if the 3-pass jitter clears the 30%
+    cutoff), each the median of that stat over every measured pass's own
+    reading - `evaluate.py`'s convention, not a distribution pooled from every
+    request in every pass.
+
+    Jitter is `max(p99 over passes) / min(p99 over passes) - 1`. Below the
+    cutoff, the median p99 is reported with its jitter alongside; at or above
+    it, `p99` is `None` and `p99_reason` says why - a cell a block renders as
+    `—` rather than a number the report cannot back up (`p99_by_jitter`).
+    """
+    per_pass = [percentiles(cm) for cm in client_ms_per_pass]
+    out: dict = {}
+    for stat in ("p50", "p95"):
+        values = [p[stat] for p in per_pass if stat in p]
+        if values:
+            out[stat] = round(statistics.median(values), 2)
+    out.update(p99_by_jitter([p["p99"] for p in per_pass if "p99" in p]))
+    return out
+
+
 # --------------------------------------------------------------------------
 # How a number is written
 # --------------------------------------------------------------------------

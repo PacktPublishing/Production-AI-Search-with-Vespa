@@ -1,3 +1,5 @@
 # Everything needs these.
 requests>=2.32.0
 pyarrow>=19.0.0
+# Chapter 10's lean copies count each prompt's tokens (trajectory_lean.py, o200k_base); added 2026-11-23 (D193 補充 (5)).
+tiktoken>=0.14.0

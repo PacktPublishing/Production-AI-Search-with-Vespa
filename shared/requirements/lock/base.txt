@@ -4,3 +4,5 @@ idna==3.19
 pyarrow==25.0.1
 requests==2.34.2
 urllib3==2.7.0
+regex==2026.11.19
+tiktoken==0.14.0

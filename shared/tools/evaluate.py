@@ -19,6 +19,11 @@ decision is the mistake this whole arrangement exists to prevent.
 
 **Every latency this prints is a warm reading**, and it says so wherever it
 prints one. See `WARM_NOTE`.
+
+The vector arm's depth is sent as `totalTargetHits`: the number of nearest
+neighbours asked for in total across the content nodes, not per node. Below 100
+it also sends `minTargetHits` with the same number (see `depth_annotations`), so
+a small depth means what it says.
 """
 from __future__ import annotations
 
@@ -76,6 +81,26 @@ WARM_NOTE = (
     "this book does not measure by how much, or for how long.")
 
 
+# Vespa's nearest-neighbour operator never looks for fewer than `minTargetHits`
+# neighbours on a content node, and that annotation defaults to 100 (the YQL
+# reference: each node looks for max(minTargetHits, its share of
+# totalTargetHits)). Without it a ten-hit request would search a hundred deep.
+MIN_TARGET_HITS_DEFAULT = 100
+
+
+def depth_annotations(depth: int) -> str:
+    """The annotations that make a nearest-neighbour search `depth` deep.
+
+    `totalTargetHits:N` always; below 100 also `minTargetHits:N`, which lowers
+    the engine's default floor to N. At 100 or more the floor does not bite and
+    nothing else is sent: `minTargetHits` counts per content node, so sending it
+    at a large depth would ask every node for N.
+    """
+    if depth < MIN_TARGET_HITS_DEFAULT:
+        return f"totalTargetHits:{depth}, minTargetHits:{depth}"
+    return f"totalTargetHits:{depth}"
+
+
 def build_request(retriever: str, text: str, hits: int,
                   query_prefix: str | None = None,
                   vector_field: str = "title_embedding",
@@ -86,7 +111,9 @@ def build_request(retriever: str, text: str, hits: int,
 
     `hits` is how many documents the request returns; the vector arm asks for
     that many nearest neighbours too unless `target_hits` says otherwise, so a
-    ten-hit request can still keep a union of hundreds of candidates.
+    ten-hit request can still keep a union of hundreds of candidates. The
+    number goes out as `totalTargetHits` (in total across the content nodes),
+    with `minTargetHits` beside it below 100 (`depth_annotations`).
 
     `vector_field`, `embedder` and `query_tensor` default to the book's one
     embedding setup. Chapter 4 compares setups — another model, or a vector over
@@ -99,8 +126,9 @@ def build_request(retriever: str, text: str, hits: int,
     embed = {f"input.query({query_tensor})": f'embed({embedder}, "{prefix}{text}")'}
     # Each annotated operator needs its own parentheses once it is combined
     # with anything else; without them YQL fails to parse at the `or`.
-    title_nn = "({targetHits:%d}nearestNeighbor(%s, %s))" % (
-        hits if target_hits is None else target_hits, vector_field, query_tensor)
+    title_nn = "({%s}nearestNeighbor(%s, %s))" % (
+        depth_annotations(hits if target_hits is None else target_hits),
+        vector_field, query_tensor)
     # Semantic retrieval is a nearest-neighbour search over title_embedding and
     # nothing else. Per-bullet vectors were built, measured and removed in
     # chapter 4 - worse as a retriever, nothing as a signal - and this comment
@@ -155,7 +183,7 @@ def add_reranker_inputs(request: dict, text: str,
     (see `QUERY_PREFIX`) - a reranker takes the query as written. Backslashes
     and double quotes are escaped before they reach Vespa's `embed(...)`
     expression, the same two characters and the same escaping
-    `chapters/ch06/funnel.py:build_phased_request` used before this helper
+    `chapters/ch07/funnel.py:build_phased_request` used before this helper
     replaced its copy of the logic.
     """
     if not reranker_inputs:
@@ -173,6 +201,100 @@ def recall_cutoffs(hits: int) -> tuple[int, ...]:
     return tuple(k for k in (10, 100) if k <= hits)
 
 
+def response_total_count(response) -> int | None:
+    """`root.fields.totalCount`: how many documents matched the query - the
+    candidates the first phase scored, which is also the most a later phase
+    can rerank. `None` when the response does not carry it (a stand-in
+    response in a test, or a reply with no `root.fields`)."""
+    fields = ((getattr(response, "raw", None) or {}).get("root") or {}).get("fields") or {}
+    value = fields.get("totalCount")
+    return None if value is None else int(value)
+
+
+def response_degraded(response) -> bool:
+    """Whether Vespa says this answer is incomplete: `root.coverage.degraded`
+    with any reason set (match-phase limiting, a timeout, a node not in its
+    ideal state), or a coverage below 100 %. A degraded answer scored fewer
+    documents than the query matched, so its hits and its time are not a
+    measurement of the profile."""
+    coverage = ((getattr(response, "raw", None) or {}).get("root") or {}).get("coverage")
+    if not coverage:
+        return False
+    degraded = coverage.get("degraded")
+    if degraded and (not isinstance(degraded, dict) or any(degraded.values())):
+        return True
+    percent = coverage.get("coverage")
+    return percent is not None and percent < 100
+
+
+def count_summary(values) -> dict | None:
+    """min, p5, median, mean, p95, max of a list of counts; p5 / p95 by
+    nearest rank on the sorted sample, as `metrics.percentiles` takes its
+    percentiles. `None` for an empty list."""
+    ordered = sorted(v for v in values if v is not None)
+    if not ordered:
+        return None
+    def at(p: float):
+        return ordered[max(0, -(-p * len(ordered) // 100) - 1)]
+    return {"min": ordered[0], "p5": at(5), "median": statistics.median(ordered),
+            "mean": round(statistics.fmean(ordered), 2), "p95": at(95),
+            "max": ordered[-1]}
+
+
+def observe(observed: dict | None, qid: str, response) -> None:
+    """Record one response's `totalCount` and whether it was degraded, into
+    a pass's `observed` dict (`total_count` by query id, `degraded`,
+    `responses`). Nothing when `observed` is `None`."""
+    if observed is None:
+        return
+    observed.setdefault("total_count", {})[qid] = response_total_count(response)
+    observed["responses"] = observed.get("responses", 0) + 1
+    observed["degraded"] = (observed.get("degraded", 0)
+                            + (1 if response_degraded(response) else 0))
+
+
+def unjudged_counts(results: dict[str, list[str]],
+                    judgements: dict[str, dict[str, float]],
+                    k: int = 10) -> tuple[dict[str, int], dict[str, int | None]]:
+    """Per query, how many returned hits carry no judgement for that query.
+
+    `in_top_k`: unjudged hits among the first `k` returned. `above_first_relevant`:
+    unjudged hits ranked above the first returned hit whose gain is above zero
+    (a relevant label under the build's gain mapping, the `relevant` set
+    `metrics.evaluate` scores recall against) - `None` when no judged relevant
+    product was returned. Every score in a report counts an unjudged hit as
+    gain 0; these two say how many such hits a ranking put where they cost."""
+    in_top: dict[str, int] = {}
+    above: dict[str, int | None] = {}
+    for qid in sorted(results):
+        judged = judgements.get(qid, {})
+        hits = results[qid]
+        in_top[qid] = sum(1 for d in hits[:k] if d not in judged)
+        count, first = 0, None
+        for d in hits:
+            if d not in judged:
+                count += 1
+            elif judged[d] > 0:
+                first = count
+                break
+        above[qid] = first
+    return in_top, above
+
+
+def unjudged_summary(per_query: dict[str, int | None]) -> dict:
+    """mean, median and how many queries have any, over the queries with a
+    count (`None`s - no relevant hit returned - are counted, not averaged)."""
+    values = [v for v in per_query.values() if v is not None]
+    median = statistics.median(values) if values else None
+    if isinstance(median, float) and median.is_integer():
+        median = int(median)
+    return {"queries": len(values),
+            "queries_without_a_count": len(per_query) - len(values),
+            "mean": round(statistics.fmean(values), 4) if values else None,
+            "median": median,
+            "queries_with_any": sum(1 for v in values if v > 0)}
+
+
 def recall_clause(doc_ids) -> str:
     """Vespa's `recall` parameter: restrict scoring to these documents."""
     return "+({})".format(" ".join(f"id:{d}" for d in doc_ids))
@@ -186,8 +308,10 @@ def one_pass(app: Vespa, ids: list[str], queries: dict[str, str],
              vector: dict[str, str] | None = None,
              reranker_inputs: dict[str, str] | None = None,
              target_hits: int | None = None,
+             observed: dict | None = None,
              ) -> tuple[dict[str, list[str]], list[float], list[float]]:
-    """One sweep of the query set, timed."""
+    """One sweep of the query set, timed. `observed`, when given, collects
+    each response's `totalCount` and degraded flag (`observe`)."""
     results: dict[str, list[str]] = {}
     client_ms: list[float] = []
     vespa_ms: list[float] = []
@@ -209,6 +333,7 @@ def one_pass(app: Vespa, ids: list[str], queries: dict[str, str],
         if r.vespa_ms is not None:
             vespa_ms.append(r.vespa_ms)
         results[qid] = [h.fields.get("id", "") for h in r.hits]
+        observe(observed, qid, r)
         if progress_every and n % progress_every == 0:
             print(f"  {label} {n}/{len(ids)} queries", file=out, flush=True)
 
@@ -222,6 +347,7 @@ def run(app: Vespa, queries: dict[str, str], judgements: dict[str, dict[str, flo
         vector: dict[str, str] | None = None, passes: int = 1,
         reranker_inputs: dict[str, str] | None = None,
         target_hits: int | None = None,
+        observed: dict | None = None,
         ) -> tuple[dict[str, list[str]], list[list[float]], list[float]]:
     """Warm through the whole query set once, throw that away, then measure it
     `passes` times.
@@ -246,6 +372,10 @@ def run(app: Vespa, queries: dict[str, str], judgements: dict[str, dict[str, flo
     median of each pass's own p50 / p95 rather than pooling every request from
     every pass into one distribution, which would hide a pass that ran while
     something else on the machine was busy.
+
+    `observed`, when given, is filled with `total_count` (each query's
+    `totalCount` in the first measured pass), `degraded_queries` (degraded
+    responses over every pass, the warm one included) and `responses`.
     """
     if passes < 1:
         raise SystemExit(f"passes must be at least 1, got {passes}")
@@ -254,9 +384,17 @@ def run(app: Vespa, queries: dict[str, str], judgements: dict[str, dict[str, flo
                   query_prefix=query_prefix, progress_every=progress_every,
                   out=out, extra_params=extra_params, vector=vector,
                   reranker_inputs=reranker_inputs, target_hits=target_hits)
+    per_pass_observed: list[dict] = []
+
+    def watch() -> dict:
+        if observed is None:
+            return {}
+        per_pass_observed.append({})
+        return {"observed": per_pass_observed[-1]}
+
     print(f"  warming through all {len(ids)} queries once; these are discarded",
           file=out, flush=True)
-    one_pass(app, ids, queries, judgements, label="warming", **common)
+    one_pass(app, ids, queries, judgements, label="warming", **common, **watch())
 
     first_results: dict[str, list[str]] | None = None
     client_ms_per_pass: list[list[float]] = []
@@ -264,7 +402,7 @@ def run(app: Vespa, queries: dict[str, str], judgements: dict[str, dict[str, flo
     for p in range(1, passes + 1):
         label = "measuring" if passes == 1 else f"measuring pass {p}/{passes}"
         results, client_ms, pass_vespa_ms = one_pass(
-            app, ids, queries, judgements, label=label, **common)
+            app, ids, queries, judgements, label=label, **common, **watch())
         if first_results is None:
             first_results = results
         else:
@@ -276,7 +414,28 @@ def run(app: Vespa, queries: dict[str, str], judgements: dict[str, dict[str, flo
                         f"measurement error, not data")
         client_ms_per_pass.append(client_ms)
         vespa_ms.extend(pass_vespa_ms)
+    if observed is not None:
+        merge_observed(observed, per_pass_observed)
     return first_results, client_ms_per_pass, vespa_ms
+
+
+def merge_observed(observed: dict, per_pass: list[dict]) -> None:
+    """Fold a run's per-pass observations (warm pass first) into `observed`:
+    the first *measured* pass's `totalCount`s, every pass's degraded count."""
+    observed["total_count"] = dict((per_pass[1] if len(per_pass) > 1 else {})
+                                   .get("total_count", {}))
+    observed["degraded_queries"] = sum(o.get("degraded", 0) for o in per_pass)
+    observed["responses"] = sum(o.get("responses", 0) for o in per_pass)
+
+
+def warn_degraded(observed: dict, out=None) -> None:
+    """One stderr line when any response was degraded."""
+    out = out or sys.stderr
+    if observed.get("degraded_queries"):
+        print(f"WARNING: {observed['degraded_queries']} of "
+              f"{observed.get('responses', 0)} responses were degraded "
+              f"(root.coverage.degraded, or coverage below 100 %) - "
+              f"not a measurement", file=out, flush=True)
 
 
 def headline_block(report: dict) -> str:
@@ -362,10 +521,12 @@ def main() -> int:
     ap.add_argument("--mode", choices=("retrieval", "rerank"), default="retrieval")
     ap.add_argument("--hits", type=int, default=100)
     ap.add_argument("--target-hits", type=int, default=None, metavar="N",
-                    help="how many nearest neighbours the vector arm asks for, "
-                         "when that should differ from --hits (default: the "
-                         "same number) - a request that returns ten hits can "
-                         "still keep a union of four hundred candidates")
+                    help="how many nearest neighbours the vector arm asks for "
+                         "(sent as totalTargetHits: in total across the content "
+                         "nodes; below 100 with minTargetHits), when that should "
+                         "differ from --hits (default: the same number) - a "
+                         "request that returns ten hits can still keep a union "
+                         "of four hundred candidates")
     ap.add_argument("--passes", type=int, default=3,
                     help="warm once (discarded), then this many measured "
                          "passes (Q4); quality comes from the first, p50/p95 "
@@ -423,21 +584,24 @@ def main() -> int:
     print(f"{builds.describe(build)}\n"
           f"{len(queries)} {args.split} queries | {args.retriever} retrieval "
           f"| profile {args.ranking} | hits {args.hits} | {args.passes} passes"
-          + (f" | targetHits {target_hits}" if target_hits != args.hits else ""),
+          + (f" | totalTargetHits {target_hits}" if target_hits != args.hits else ""),
           file=sys.stderr)
 
+    observed: dict = {}
     results, client_ms_per_pass, vespa_ms = run(
         app, queries, judgements, ranking=args.ranking, mode=args.mode,
         hits=args.hits, retriever=args.retriever,
         query_prefix=args.query_prefix, extra_params=extra_params, vector=vector,
         passes=args.passes, reranker_inputs=reranker_inputs,
-        target_hits=args.target_hits)
+        target_hits=args.target_hits, observed=observed)
+    warn_degraded(observed)
 
     # A cutoff deeper than the hits a request returned is not a
     # measurement of that cutoff. A profile whose match-features are costly
     # per returned hit (ch07's global-phase models) is evaluated with
     # `--hits 10`; recall@100 is then left out of the report (a dash in the
     # block, no `per_query_recall100`) rather than printed from ten hits.
+    unjudged_top, unjudged_above = unjudged_counts(results, judgements)
     recall_k = recall_cutoffs(args.hits)
     scores = metrics.evaluate(results, judgements, recall_k=recall_k, ndcg_k=(10,))
     # p50 / p95 are the median of each pass's own value (Q4), not one
@@ -466,8 +630,11 @@ def main() -> int:
         **deployed.stamp(),
         "mode": args.mode,
         "hits_requested": args.hits,
-        # The `targetHits` the vector arm asked for: `--target-hits` when
-        # given, otherwise the same number as `hits_requested`.
+        # The depth the vector arm asked for, sent as `totalTargetHits`
+        # (plus `minTargetHits` below 100 since 2026-11-23; reports taken
+        # before 2026-11-04 sent it as `targetHits`; the key
+        # keeps its name because reports are read by it): `--target-hits`
+        # when given, otherwise the same number as `hits_requested`.
         "target_hits": target_hits,
         # Rank-profile inputs sent with every query, if any. A weighted profile
         # measured under weights the report does not record is a number nobody
@@ -494,9 +661,33 @@ def main() -> int:
             "passes": args.passes,
             "per_pass_p50_ms": [round(p.get("p50"), 2) for p in per_pass
                                 if "p50" in p],
+            # Each pass's own p99, the readings a block's p99 rule (the
+            # jitter between passes, `metrics.latency_stats`) is applied to.
+            "per_pass_p99_ms": [round(p.get("p99"), 2) for p in per_pass
+                                if "p99" in p],
         },
         "latency_ms_vespa_reported": {
             k: round(v, 2) for k, v in metrics.percentiles(vespa_ms).items()},
+        # Responses Vespa marked degraded (coverage below 100 %, or a
+        # `degraded` reason), over every pass including the warm one. Not
+        # zero means the run is not a measurement; a warning says so.
+        "degraded_queries": observed.get("degraded_queries", 0),
+        # How many documents each query matched (`root.fields.totalCount`,
+        # first measured pass): the candidates the first phase scored - the
+        # most any later phase can rerank. It depends on `hits` as well as
+        # the query, because weakAnd's target follows the hits asked for.
+        "total_count": count_summary(observed.get("total_count", {}).values()),
+        "per_query_total_count": dict(sorted(observed.get("total_count", {}).items())),
+        # Returned hits with no judgement for the query (first measured
+        # pass): in the top ten, and above the first judged relevant hit
+        # (`None` where no judged relevant product was returned). The scores
+        # above count every one of them as not relevant; these say how many
+        # there are, not whether they are.
+        "unjudged": {
+            "in_top_10": unjudged_summary(unjudged_top),
+            "above_first_relevant": unjudged_summary(unjudged_above)},
+        "per_query_unjudged_in_top_10": unjudged_top,
+        "per_query_unjudged_above_first_relevant": unjudged_above,
         "per_query_ndcg10": {
             q: round(metrics.ndcg_at_k(results[q], judgements.get(q, {}), 10), 6)
             for q in sorted(results)},
