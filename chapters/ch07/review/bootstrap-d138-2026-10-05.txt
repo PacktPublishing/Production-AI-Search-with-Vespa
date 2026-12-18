@@ -1,0 +1,42 @@
+
+== 1/5 venv
+   skip  .venv exists (Python 3.11.13)
+   skip  group base already at pinned versions
+   skip  group embed already at pinned versions
+   skip  group ml already at pinned versions
+
+== 2/5 corpus (preset book)
+   skip  builds/esci-us-hard-book-s42-kdd-v4 verifies
+
+== 3/5 container (vespa-book-fable, vespaengine/vespa:8.751.13)
+   do    docker run vespaengine/vespa:8.751.13
+   wait  config server... up
+
+== 4/5 application (chapters/ch07/app)
+   do    models.py fetch --model cross --into chapters/ch07/app/models  (pinned url, verified by sha256; skipped when already there)
+     chapters/ch07/app/models/cross_encoder.onnx already has the pinned sha256, not re-downloading
+   do    vespa deploy --wait 300 chapters/ch07/app
+   Success: Deployed 'chapters/ch07/app' with session ID 2
+   WARNING In document-summary 'context' in schema 'product': Fields [snippet] references non-attribute fields: Using this summary will cause disk accesses. Set 'from-disk' on this document-summary to silence this warning.
+   Waiting up to 5m0s for deployment to converge...
+
+== 5/5 documents (want 101341, carrying colbert)
+   do    .venv/bin/python shared/tools/feed.py --out chapters/ch07/expected/feed.json  (0 of 101341 documents)
+feeding <WORKDIR>/builds/esci-us-hard-book-s42-kdd-v4/products.jsonl
+  20,096 acknowledged | 72 docs/s
+  40,064 acknowledged | 66 docs/s
+  60,032 acknowledged | 63 docs/s
+  80,000 acknowledged | 60 docs/s
+  100,096 acknowledged | 58 docs/s
+101,341 ok, 0 failed, 0 retried in 1754.1s (58 docs/s)
+wrote chapters/ch07/expected/feed.json
+| label | feed | rate |
+|---|---|---|
+| products.jsonl | 29m 14s | 58 docs/s |
+
+
+== at the start of ch07
+   build      builds/esci-us-hard-book-s42-kdd-v4
+   image      vespaengine/vespa:8.751.13
+   documents  101341
+   embedders  embedder=BAAI/bge-small-en-v1.5@5c38ec7c colbert=colbert-ir/colbertv2.0@c1e84128 

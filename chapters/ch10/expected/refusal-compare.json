@@ -1,0 +1,116 @@
+{
+  "build": "esci-us-hard-book-s42-kdd-v4",
+  "deployed_embedders": "embedder=BAAI/bge-small-en-v1.5@5c38ec7c, colbert=colbert-ir/colbertv2.0@c1e84128",
+  "vespa": "8.788.13",
+  "model": "gpt-6-sol",
+  "split": "test",
+  "refusals": [
+    {
+      "log": "llm-query-none-alternative-k3.jsonl",
+      "run": "alternative, k = 3, no description",
+      "n": 872,
+      "with_refusal": {
+        "n": 168,
+        "success": 118
+      },
+      "without": {
+        "n": 704,
+        "success": 622
+      }
+    },
+    {
+      "log": "llm-query-vespa-plain-alternative-k3.jsonl",
+      "run": "alternative, k = 3, the page without its explanation lines",
+      "n": 872,
+      "with_refusal": {
+        "n": 114,
+        "success": 86
+      },
+      "without": {
+        "n": 758,
+        "success": 684
+      }
+    },
+    {
+      "log": "llm-query-vespa-alternative-k3.jsonl",
+      "run": "alternative, k = 3, the engine's page",
+      "n": 872,
+      "with_refusal": {
+        "n": 139,
+        "success": 103
+      },
+      "without": {
+        "n": 733,
+        "success": 667
+      }
+    },
+    {
+      "log": "llm-query-vespa-alternative-k3-oracle.jsonl",
+      "run": "alternative, k = 3, the engine's page, facts supplied",
+      "n": 872,
+      "with_refusal": {
+        "n": 344,
+        "success": 269
+      },
+      "without": {
+        "n": 528,
+        "success": 481
+      }
+    },
+    {
+      "log": "llm-query-vespa-alternative-k3-tenant-pair.jsonl",
+      "run": "alternative, k = 3, the engine's page, two-seller boundary",
+      "n": 872,
+      "with_refusal": {
+        "n": 159,
+        "success": 102
+      },
+      "without": {
+        "n": 713,
+        "success": 638
+      }
+    }
+  ],
+  "flips": [
+    {
+      "base": "llm-query-vespa-alternative-k3.jsonl",
+      "other": "llm-query-vespa-alternative-k3-oracle.jsonl",
+      "run": "alternative, k = 3, the engine's page",
+      "change": "alternative, k = 3, the engine's page, facts supplied",
+      "n": 872,
+      "lost": 55,
+      "won": 35,
+      "lost_with_refusal": 42,
+      "lost_no_product_id": 39
+    },
+    {
+      "base": "llm-query-vespa-alternative-k3.jsonl",
+      "other": "llm-query-vespa-alternative-k3-tenant-pair.jsonl",
+      "run": "alternative, k = 3, the engine's page",
+      "change": "alternative, k = 3, the engine's page, two-seller boundary",
+      "n": 872,
+      "lost": 87,
+      "won": 57,
+      "lost_with_refusal": 44,
+      "lost_no_product_id": 77
+    }
+  ],
+  "host": {
+    "captured_at": "2026-12-11T05:46:14Z",
+    "os": "Darwin 27.2.0",
+    "arch": "arm64",
+    "cpu": "Apple M4 Pro",
+    "cpu_count": 14,
+    "memory_gb": 25.8,
+    "python": "3.11.13",
+    "docker": {
+      "cpus": 4,
+      "memory_gb": 10.4,
+      "server_version": "29.1.3",
+      "runtime": "Rancher Desktop",
+      "runtime_name": "lima-rancher-desktop",
+      "runtime_os": "Alpine Linux v3.23",
+      "context": "rancher-desktop"
+    }
+  }
+}

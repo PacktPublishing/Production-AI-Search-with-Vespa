@@ -1,0 +1,47 @@
+[chapter]
+number = 6
+title = "Multi-stage ranking with a learned model"
+corpus_preset = "book"
+
+[bootstrap]
+# What ./bootstrap.sh runs when the index holds fewer documents than this, or
+# when none of them carries the vector field yet. Chapter 5's end state already
+# has all 101,341 documents with `title_embedding` populated, and this chapter
+# adds rank profiles and model files, not a field: continuing from chapter 5 is
+# a deploy and no feed. A fresh container feeds once, with the in-app embedder,
+# exactly as chapters 4 and 5 did.
+feed = ".venv/bin/python shared/tools/feed.py --out chapters/ch06/expected/feed.json"
+documents = 101341
+requires_field = "title_embedding"
+
+[requirements]
+# `ml` is lightgbm, which `train_ltr.py` trains the second phase with; the
+# deployed application only reads the model files it writes. The evaluate path
+# shared with the earlier chapters imports the embed group's modules.
+groups = ["base", "embed", "ml"]
+
+[tools]
+# The shared tools this chapter ships. A publish copies the union of these
+# lists, so a name missing from every chapter's is a script a reader is told to
+# run and does not have.
+#
+# Chapter 5's list, plus `ltr_data.py` (the feature log's CSV reader, which
+# `train_ltr.py` imports) and `memory.py` (the settled memory reading the
+# chapter's run sheet takes straight after the feed). `features_log.py` and
+# `train_ltr.py` import `builds`, `deployed`, `gains`, `hostinfo`, `evaluate`
+# and `query`, already in the list.
+shared = [
+  "builds.py",
+  "compare.py",
+  "corpus.py",
+  "deployed.py",
+  "evaluate.py",
+  "feed.py",
+  "gains.py",
+  "hf.py",
+  "hostinfo.py",
+  "ltr_data.py",
+  "memory.py",
+  "metrics.py",
+  "query.py",
+]

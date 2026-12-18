@@ -1,0 +1,162 @@
+{
+  "build": "esci-us-hard-book-s42-kdd-v4",
+  "split": "test",
+  "deployed_embedders": "embedder=BAAI/bge-small-en-v1.5@5c38ec7c, colbert=colbert-ir/colbertv2.0@c1e84128",
+  "vespa": "8.788.13",
+  "logs": [
+    {
+      "name": "rules-alternative-k3",
+      "file": "rules-alternative-k3.jsonl",
+      "bytes": 961541,
+      "sha256": "d9e7097f081d40a439caaf15e7f8e34909afd6c0807420213e9d9df4ea00630b",
+      "n": 872,
+      "successes": 758,
+      "rows": {
+        "E": 421,
+        "S": 337,
+        "C": 37,
+        "I": 71,
+        "unlabelled": 0,
+        "no answer": 4
+      },
+      "e_or_s_of_the_anchors_brand": 2,
+      "e_share_of_successes": 0.5554089709762533,
+      "surface": "tools",
+      "k": 3,
+      "oracle_mode": false,
+      "tenant": null,
+      "model": null,
+      "skill": null
+    },
+    {
+      "name": "llm-query-none-alternative-k3",
+      "file": "llm-query-none-alternative-k3.jsonl",
+      "bytes": 3016648,
+      "sha256": "307110aafb6367b1316912d27270db9c1a7bd81fc2cb8782d51bd70dc83a3e20",
+      "n": 872,
+      "successes": 740,
+      "rows": {
+        "E": 416,
+        "S": 324,
+        "C": 20,
+        "I": 59,
+        "unlabelled": 0,
+        "no answer": 53
+      },
+      "e_or_s_of_the_anchors_brand": 0,
+      "e_share_of_successes": 0.5621621621621622,
+      "surface": "query",
+      "k": 3,
+      "oracle_mode": false,
+      "tenant": null,
+      "model": "gpt-6-sol",
+      "skill": {
+        "source": "none",
+        "chars": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "name": "llm-query-vespa-plain-alternative-k3",
+      "file": "llm-query-vespa-plain-alternative-k3.jsonl",
+      "bytes": 3479198,
+      "sha256": "b5b987d9e603805ecf65322322a2a4c7992d4fb1b707b9373a37c800627727fb",
+      "n": 872,
+      "successes": 770,
+      "rows": {
+        "E": 443,
+        "S": 327,
+        "C": 15,
+        "I": 53,
+        "unlabelled": 0,
+        "no answer": 32
+      },
+      "e_or_s_of_the_anchors_brand": 2,
+      "e_share_of_successes": 0.5753246753246753,
+      "surface": "query",
+      "k": 3,
+      "oracle_mode": false,
+      "tenant": null,
+      "model": "gpt-6-sol",
+      "skill": {
+        "source": "chapters/ch10/expected/skill-vespa-plain.md",
+        "chars": 4847,
+        "sha256": "f043ee613939e415ceb5624b80d09864c8e4d19f41554644415c4f748d6c58b6"
+      }
+    },
+    {
+      "name": "llm-query-vespa-alternative-k3",
+      "file": "llm-query-vespa-alternative-k3.jsonl",
+      "bytes": 3450759,
+      "sha256": "d0f098dd52a3a9d886b34f0d11bd3194c0688093fe0b237c55f10df79d0ed956",
+      "n": 872,
+      "successes": 770,
+      "rows": {
+        "E": 451,
+        "S": 319,
+        "C": 19,
+        "I": 48,
+        "unlabelled": 0,
+        "no answer": 32
+      },
+      "e_or_s_of_the_anchors_brand": 3,
+      "e_share_of_successes": 0.5857142857142857,
+      "surface": "query",
+      "k": 3,
+      "oracle_mode": false,
+      "tenant": null,
+      "model": "gpt-6-sol",
+      "skill": {
+        "source": "chapters/ch10/expected/skill-vespa.md",
+        "chars": 8987,
+        "sha256": "fbb2c7ffae4d58dc1e5a196d796478e6ad8c113dcde71a02e48077b49a5db92a"
+      }
+    },
+    {
+      "name": "llm-query-vespa-alternative-k20",
+      "file": "llm-query-vespa-alternative-k20.jsonl",
+      "bytes": 3553175,
+      "sha256": "69ccb88d69d23461e8df662c1bdedf88844276e4e4513489ce711606937f0ae5",
+      "n": 872,
+      "successes": 783,
+      "rows": {
+        "E": 452,
+        "S": 331,
+        "C": 15,
+        "I": 59,
+        "unlabelled": 0,
+        "no answer": 15
+      },
+      "e_or_s_of_the_anchors_brand": 0,
+      "e_share_of_successes": 0.5772669220945083,
+      "surface": "query",
+      "k": 20,
+      "oracle_mode": false,
+      "tenant": null,
+      "model": "gpt-6-sol",
+      "skill": {
+        "source": "chapters/ch10/expected/skill-vespa.md",
+        "chars": 8987,
+        "sha256": "fbb2c7ffae4d58dc1e5a196d796478e6ad8c113dcde71a02e48077b49a5db92a"
+      }
+    }
+  ],
+  "host": {
+    "captured_at": "2026-12-11T02:54:03Z",
+    "os": "Darwin 27.2.0",
+    "arch": "arm64",
+    "cpu": "Apple M4 Pro",
+    "cpu_count": 14,
+    "memory_gb": 25.8,
+    "python": "3.11.13",
+    "docker": {
+      "cpus": 4,
+      "memory_gb": 10.4,
+      "server_version": "29.1.3",
+      "runtime": "Rancher Desktop",
+      "runtime_name": "lima-rancher-desktop",
+      "runtime_os": "Alpine Linux v3.23",
+      "context": "rancher-desktop"
+    }
+  }
+}

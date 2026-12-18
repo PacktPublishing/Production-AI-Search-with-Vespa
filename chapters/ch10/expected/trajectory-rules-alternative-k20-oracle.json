@@ -1,0 +1,65 @@
+{
+  "build": "esci-us-hard-book-s42-kdd-v4",
+  "split": "test",
+  "deployed_embedders": "embedder=BAAI/bge-small-en-v1.5@5c38ec7c, colbert=colbert-ir/colbertv2.0@c1e84128",
+  "planner": "rules",
+  "oracle_mode": true,
+  "oracle_kind": "facts",
+  "shape": "alternative",
+  "k": 20,
+  "n": 872,
+  "successes": 760,
+  "success_rate": 0.8715596330275229,
+  "half_width": 0.02220737117437991,
+  "half_width_widest": 0.03318698761245122,
+  "hit_at_k": 1.0,
+  "precision_at_k": 0.8202927897317593,
+  "scored_for_hit_precision": 868,
+  "brand_recall_mean": null,
+  "brand_precision_mean": null,
+  "context_bytes_mean": 2385.3256880733943,
+  "status_counts": {
+    "ok": 868,
+    "over_constrained": 4
+  },
+  "queries_per_task": {
+    "p50": 1.0,
+    "p95": 1.0
+  },
+  "invalid_queries_per_task": 0.0,
+  "queries_per_task_mean": 1.0045871559633028,
+  "latency_per_task_ms": {
+    "mean": 13.308600917431193,
+    "p50": 13.1,
+    "p95": 15.0,
+    "p99": 18.5,
+    "max": 27.7
+  },
+  "latency_per_query_ms_mean": 13.250516055045873,
+  "surface": "tools",
+  "model": null,
+  "date": "2026-11-23",
+  "vespa": "8.788.13",
+  "latency_conditions": {
+    "warm": false,
+    "note": "the step timings in the log come from one pass with no warm-up; they are not latency measurements"
+  },
+  "host": {
+    "captured_at": "2026-11-23T22:15:16Z",
+    "os": "Darwin 24.6.0",
+    "arch": "arm64",
+    "cpu": "Apple M4 Pro",
+    "cpu_count": 14,
+    "memory_gb": 25.8,
+    "python": "3.11.13",
+    "docker": {
+      "cpus": 4,
+      "memory_gb": 10.4,
+      "server_version": "29.1.3",
+      "runtime": "Rancher Desktop",
+      "runtime_name": "lima-rancher-desktop",
+      "runtime_os": "Alpine Linux v3.23",
+      "context": "rancher-desktop"
+    }
+  }
+}

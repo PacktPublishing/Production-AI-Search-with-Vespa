@@ -1,0 +1,114 @@
+{
+  "baseline": "phased_title",
+  "split": "validation",
+  "build": "esci-us-hard-book-s42-kdd-v4",
+  "deployed_embedders": "embedder=BAAI/bge-small-en-v1.5@5c38ec7c, colbert=colbert-ir/colbertv2.0@c1e84128",
+  "host": {
+    "captured_at": "2026-12-02T14:00:11Z",
+    "os": "Darwin 27.2.0",
+    "arch": "arm64",
+    "cpu": "Apple M4 Pro",
+    "cpu_count": 14,
+    "memory_gb": 25.8,
+    "python": "3.11.13",
+    "docker": {
+      "cpus": 4,
+      "memory_gb": 10.4,
+      "server_version": "29.1.3",
+      "runtime": "Rancher Desktop",
+      "runtime_name": "lima-rancher-desktop",
+      "runtime_os": "Alpine Linux v3.23",
+      "context": "rancher-desktop"
+    }
+  },
+  "runs": {
+    "phased_title": {
+      "queries": 735,
+      "skipped_no_relevant": 0,
+      "recall": {
+        "@10": 0.3374,
+        "@100": 0.6903
+      },
+      "mrr": 0.7888,
+      "ndcg": {
+        "@10": 0.493
+      },
+      "latency_ms": {
+        "mean": 319.4,
+        "p50": 318.2,
+        "p95": 329.54,
+        "p99": 343.93,
+        "max": 352.66
+      },
+      "latency_conditions": {
+        "warm": true,
+        "warmup": "one pass over the whole query set, discarded",
+        "note": "Warm readings. The whole query set was run once and discarded before any pass was measured, so they describe a container whose index has already been touched. A cold container answers its first queries more slowly; this book does not measure by how much, or for how long.",
+        "passes": 3,
+        "per_pass_p50_ms": [
+          318.2,
+          318.19,
+          320.51
+        ],
+        "per_pass_p99_ms": [
+          333.95,
+          343.93,
+          345.44
+        ]
+      }
+    },
+    "phased": {
+      "queries": 735,
+      "skipped_no_relevant": 0,
+      "recall": {
+        "@10": 0.3374,
+        "@100": 0.6903
+      },
+      "mrr": 0.8006,
+      "ndcg": {
+        "@10": 0.5023
+      },
+      "latency_ms": {
+        "mean": 939.14,
+        "p50": 938.37,
+        "p95": 949.76,
+        "p99": 962.82,
+        "max": 999.33
+      },
+      "latency_conditions": {
+        "warm": true,
+        "warmup": "one pass over the whole query set, discarded",
+        "note": "Warm readings. The whole query set was run once and discarded before any pass was measured, so they describe a container whose index has already been touched. A cold container answers its first queries more slowly; this book does not measure by how much, or for how long.",
+        "passes": 3,
+        "per_pass_p50_ms": [
+          938.5,
+          937.59,
+          938.37
+        ],
+        "per_pass_p99_ms": [
+          963.95,
+          962.82,
+          961.99
+        ]
+      }
+    }
+  },
+  "ndcg10_vs_baseline": {
+    "phased": {
+      "delta": 0.009354102040816326,
+      "lo": 0.005686282993197278,
+      "hi": 0.01309931020408163,
+      "significant": true,
+      "n": 735
+    }
+  },
+  "recall100_vs_baseline": {
+    "phased": {
+      "delta": 0.0,
+      "lo": 0.0,
+      "hi": 0.0,
+      "significant": false,
+      "n": 735
+    }
+  }
+}

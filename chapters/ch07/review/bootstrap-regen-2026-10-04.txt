@@ -1,0 +1,33 @@
+
+== 1/5 venv
+   skip  .venv exists (Python 3.11.13)
+   skip  group base already at pinned versions
+   skip  group embed already at pinned versions
+   do    pip install -r shared/requirements/lock/ml.txt
+
+[notice] A new release of pip is available: 24.0 -> 26.2.1
+[notice] To update, run: <WORKDIR>/.venv/bin/python -m pip install --upgrade pip
+
+== 2/5 corpus (preset book)
+   skip  builds/esci-us-hard-book-s42-kdd-v4 verifies
+
+== 3/5 container (vespa-book-fable, vespaengine/vespa:8.751.13)
+   skip  vespa-book-fable is running
+   wait  config server up
+
+== 4/5 application (chapters/ch07/app)
+   do    models.py fetch --model cross --into chapters/ch07/app/models  (pinned url, verified by sha256; skipped when already there)
+     chapters/ch07/app/models/cross_encoder.onnx already has the pinned sha256, not re-downloading
+   do    vespa deploy --wait 300 chapters/ch07/app
+   Success: Deployed 'chapters/ch07/app' with session ID 3
+   WARNING In document-summary 'context' in schema 'product': Fields [snippet] references non-attribute fields: Using this summary will cause disk accesses. Set 'from-disk' on this document-summary to silence this warning.
+   Waiting up to 5m0s for deployment to converge...
+
+== 5/5 documents (want 101341, carrying colbert)
+   skip  101341 documents in the index, colbert present
+
+== at the start of ch07
+   build      builds/esci-us-hard-book-s42-kdd-v4
+   image      vespaengine/vespa:8.751.13
+   documents  101341
+   embedders  embedder=BAAI/bge-small-en-v1.5@5c38ec7c colbert=colbert-ir/colbertv2.0@c1e84128 

@@ -1,0 +1,312 @@
+{
+  "build": "esci-us-hard-book-s42-kdd-v4",
+  "split": "validation",
+  "profile": "ltr_global_onnx",
+  "model_type": "global",
+  "feature": "ltr_score_global",
+  "offline_source": "onnx",
+  "model_file": {
+    "path": "chapters/ch07/models_native/ltr_global.lgb",
+    "sha256": "80a0bbee5701d6751ebb652fdebf8735795e9c969ba04b3ca393d78bea02fa36",
+    "bytes": 53378
+  },
+  "onnx_file": {
+    "path": "chapters/ch07/app/models/onnx/ltr_global.onnx",
+    "sha256": "5e4055424ceb84c9170ae63985e01830aa7cd8f56834c86f8d7fc23041295608",
+    "bytes": 19098
+  },
+  "features_csv": {
+    "path": "builds/esci-us-hard-book-s42-kdd-v4/features/features-validation.csv",
+    "sha256": "11a8baa7580b6187c36c671891d845b1719431ca1738daeb049cc579003aab24",
+    "bytes": 8558168
+  },
+  "tolerance": 0.001,
+  "limit": null,
+  "queries": 735,
+  "rows_compared": 14926,
+  "missing_engine": [],
+  "missing_csv": [],
+  "vs_logged_features": {
+    "max_abs_diff": 9.5367431640625e-07,
+    "mean_abs_diff": 1.1702824935429851e-07,
+    "count_beyond_tolerance": 0
+  },
+  "vs_engine_features": {
+    "max_abs_diff": 9.5367431640625e-07,
+    "mean_abs_diff": 1.1702824935429851e-07,
+    "count_beyond_tolerance": 0,
+    "columns_overridden": [
+      "lexical",
+      "vector",
+      "max_sim"
+    ],
+    "note": "computed only over the columns this profile exposes as match-features; the remaining columns keep the logged (train-time) value - LEDGER Findings, step 3"
+  },
+  "worst_rows": [
+    {
+      "query_id": "97192",
+      "product_id": "B00KH9M980",
+      "engine_score": 2.375434160232544,
+      "offline_score_vs_logged": 2.3754351139068604,
+      "diff": 9.5367431640625e-07,
+      "most_differing_exposed_feature": {
+        "name": "lexical",
+        "engine_value": 27.37769875348382,
+        "logged_csv_value": 27.37769889831543,
+        "diff": 0.0
+      }
+    },
+    {
+      "query_id": "34053",
+      "product_id": "B07D9J8HSB",
+      "engine_score": 2.2391269207000732,
+      "offline_score_vs_logged": 2.2391278743743896,
+      "diff": 9.5367431640625e-07,
+      "most_differing_exposed_feature": {
+        "name": "lexical",
+        "engine_value": 26.854316537528717,
+        "logged_csv_value": 26.85431671142578,
+        "diff": 0.0
+      }
+    },
+    {
+      "query_id": "3520",
+      "product_id": "B005Z3QPH4",
+      "engine_score": 2.1706535816192627,
+      "offline_score_vs_logged": 2.170654535293579,
+      "diff": 9.5367431640625e-07,
+      "most_differing_exposed_feature": {
+        "name": "lexical",
+        "engine_value": 23.364496598164145,
+        "logged_csv_value": 23.3644962310791,
+        "diff": 0.0
+      }
+    },
+    {
+      "query_id": "43533",
+      "product_id": "B004CA8TXE",
+      "engine_score": 1.0838963985443115,
+      "offline_score_vs_logged": 1.0838955640792847,
+      "diff": 8.344650268554688e-07,
+      "most_differing_exposed_feature": {
+        "name": "lexical",
+        "engine_value": 23.409088607480797,
+        "logged_csv_value": 23.409088134765625,
+        "diff": 0.0
+      }
+    },
+    {
+      "query_id": "93848",
+      "product_id": "B001PC8LXK",
+      "engine_score": 2.207024574279785,
+      "offline_score_vs_logged": 2.2070252895355225,
+      "diff": 7.152557373046875e-07,
+      "most_differing_exposed_feature": {
+        "name": "lexical",
+        "engine_value": 17.5524143767617,
+        "logged_csv_value": 17.552413940429688,
+        "diff": 0.0
+      }
+    },
+    {
+      "query_id": "93364",
+      "product_id": "B004HK7NTA",
+      "engine_score": 2.1889002323150635,
+      "offline_score_vs_logged": 2.188900947570801,
+      "diff": 7.152557373046875e-07,
+      "most_differing_exposed_feature": {
+        "name": "lexical",
+        "engine_value": 28.22106186764949,
+        "logged_csv_value": 28.22106170654297,
+        "diff": 0.0
+      }
+    },
+    {
+      "query_id": "88469",
+      "product_id": "B01M1CCIWH",
+      "engine_score": 2.4353725910186768,
+      "offline_score_vs_logged": 2.435373306274414,
+      "diff": 7.152557373046875e-07,
+      "most_differing_exposed_feature": {
+        "name": "lexical",
+        "engine_value": 27.367769968379683,
+        "logged_csv_value": 27.367769241333008,
+        "diff": 0.0
+      }
+    },
+    {
+      "query_id": "58705",
+      "product_id": "B00DYVEO18",
+      "engine_score": 2.264763355255127,
+      "offline_score_vs_logged": 2.2647640705108643,
+      "diff": 7.152557373046875e-07,
+      "most_differing_exposed_feature": {
+        "name": "lexical",
+        "engine_value": 28.40405802815828,
+        "logged_csv_value": 28.4040584564209,
+        "diff": 0.0
+      }
+    },
+    {
+      "query_id": "66716",
+      "product_id": "B01LZ4VUNH",
+      "engine_score": 2.2184200286865234,
+      "offline_score_vs_logged": 2.2184207439422607,
+      "diff": 7.152557373046875e-07,
+      "most_differing_exposed_feature": {
+        "name": "lexical",
+        "engine_value": 21.648336385970765,
+        "logged_csv_value": 21.64833641052246,
+        "diff": 0.0
+      }
+    },
+    {
+      "query_id": "43533",
+      "product_id": "B082LX5GRF",
+      "engine_score": -1.0260378122329712,
+      "offline_score_vs_logged": -1.0260385274887085,
+      "diff": 7.152557373046875e-07,
+      "most_differing_exposed_feature": {
+        "name": "lexical",
+        "engine_value": 9.125320069523452,
+        "logged_csv_value": 9.125320434570312,
+        "diff": 0.0
+      }
+    }
+  ],
+  "rerank_count_params": {
+    "ranking.rerankCount": "per-query, equal to that query's judged-id count",
+    "ranking.globalPhase.rerankCount": "per-query, equal to that query's judged-id count (>= hits, so every returned hit was scored by the global phase)"
+  },
+  "shape_check": {
+    "pass": true,
+    "model_features": [
+      "title_score",
+      "bullets_score",
+      "description_score",
+      "brand_score",
+      "nativeRank",
+      "nativeFieldMatch",
+      "nativeProximity",
+      "nativeAttributeMatch",
+      "fieldMatch(title)",
+      "fieldMatch(title).proximity",
+      "fieldMatch(title).unweightedProximity",
+      "fieldMatch(title).absoluteProximity",
+      "fieldMatch(title).completeness",
+      "fieldMatch(title).queryCompleteness",
+      "fieldMatch(title).fieldCompleteness",
+      "fieldMatch(title).earliness",
+      "fieldMatch(title).longestSequence",
+      "fieldMatch(title).longestSequenceRatio",
+      "fieldMatch(title).orderness",
+      "fieldMatch(title).outOfOrder",
+      "fieldMatch(title).gaps",
+      "fieldMatch(title).gapLength",
+      "fieldMatch(title).head",
+      "fieldMatch(title).tail",
+      "fieldMatch(title).segments",
+      "fieldMatch(title).occurrence",
+      "fieldMatch(title).weightedOccurrence",
+      "fieldMatch(title).significantOccurrence",
+      "fieldMatch(title).significance",
+      "fieldMatch(title).importance",
+      "fieldMatch(title).relatedness",
+      "fieldMatch(title).matches",
+      "fieldMatch(description).completeness",
+      "fieldMatch(description).proximity",
+      "fieldMatch(description).earliness",
+      "elementCompleteness(bullets).completeness",
+      "elementCompleteness(bullets).queryCompleteness",
+      "elementCompleteness(bullets).fieldCompleteness",
+      "textSimilarity(title).score",
+      "textSimilarity(title).proximity",
+      "textSimilarity(title).order",
+      "textSimilarity(title).queryCoverage",
+      "textSimilarity(title).fieldCoverage",
+      "matches(title)",
+      "matches(bullets)",
+      "matches(description)",
+      "matches(brand)",
+      "queryTermCount",
+      "lexical",
+      "vector",
+      "max_sim",
+      "cross_logit"
+    ],
+    "expected_features": [
+      "title_score",
+      "bullets_score",
+      "description_score",
+      "brand_score",
+      "nativeRank",
+      "nativeFieldMatch",
+      "nativeProximity",
+      "nativeAttributeMatch",
+      "fieldMatch(title)",
+      "fieldMatch(title).proximity",
+      "fieldMatch(title).unweightedProximity",
+      "fieldMatch(title).absoluteProximity",
+      "fieldMatch(title).completeness",
+      "fieldMatch(title).queryCompleteness",
+      "fieldMatch(title).fieldCompleteness",
+      "fieldMatch(title).earliness",
+      "fieldMatch(title).longestSequence",
+      "fieldMatch(title).longestSequenceRatio",
+      "fieldMatch(title).orderness",
+      "fieldMatch(title).outOfOrder",
+      "fieldMatch(title).gaps",
+      "fieldMatch(title).gapLength",
+      "fieldMatch(title).head",
+      "fieldMatch(title).tail",
+      "fieldMatch(title).segments",
+      "fieldMatch(title).occurrence",
+      "fieldMatch(title).weightedOccurrence",
+      "fieldMatch(title).significantOccurrence",
+      "fieldMatch(title).significance",
+      "fieldMatch(title).importance",
+      "fieldMatch(title).relatedness",
+      "fieldMatch(title).matches",
+      "fieldMatch(description).completeness",
+      "fieldMatch(description).proximity",
+      "fieldMatch(description).earliness",
+      "elementCompleteness(bullets).completeness",
+      "elementCompleteness(bullets).queryCompleteness",
+      "elementCompleteness(bullets).fieldCompleteness",
+      "textSimilarity(title).score",
+      "textSimilarity(title).proximity",
+      "textSimilarity(title).order",
+      "textSimilarity(title).queryCoverage",
+      "textSimilarity(title).fieldCoverage",
+      "matches(title)",
+      "matches(bullets)",
+      "matches(description)",
+      "matches(brand)",
+      "queryTermCount",
+      "lexical",
+      "vector",
+      "max_sim",
+      "cross_logit"
+    ],
+    "mismatches": []
+  },
+  "deployed_embedders": "embedder=BAAI/bge-small-en-v1.5@5c38ec7c, colbert=colbert-ir/colbertv2.0@c1e84128",
+  "host": {
+    "captured_at": "2026-11-22T05:03:35Z",
+    "os": "Darwin 24.6.0",
+    "arch": "arm64",
+    "cpu": "Apple M4 Pro",
+    "cpu_count": 14,
+    "memory_gb": 25.8,
+    "python": "3.11.13",
+    "docker": {
+      "cpus": 4,
+      "memory_gb": 10.4,
+      "server_version": "29.1.3",
+      "runtime": "Rancher Desktop",
+      "runtime_name": "lima-rancher-desktop",
+      "runtime_os": "Alpine Linux v3.23",
+      "context": "rancher-desktop"
+    }
+  }
+}

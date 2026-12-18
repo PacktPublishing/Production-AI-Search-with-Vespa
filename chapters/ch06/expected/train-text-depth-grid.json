@@ -1,0 +1,341 @@
+{
+  "build": "esci-us-hard-book-s42-kdd-v4",
+  "split": "train",
+  "model": "second",
+  "columns": [
+    "title_score",
+    "bullets_score",
+    "description_score",
+    "brand_score",
+    "nativeRank",
+    "nativeFieldMatch",
+    "nativeProximity",
+    "nativeAttributeMatch",
+    "fieldMatch(title)",
+    "fieldMatch(title).proximity",
+    "fieldMatch(title).unweightedProximity",
+    "fieldMatch(title).absoluteProximity",
+    "fieldMatch(title).completeness",
+    "fieldMatch(title).queryCompleteness",
+    "fieldMatch(title).fieldCompleteness",
+    "fieldMatch(title).earliness",
+    "fieldMatch(title).longestSequence",
+    "fieldMatch(title).longestSequenceRatio",
+    "fieldMatch(title).orderness",
+    "fieldMatch(title).outOfOrder",
+    "fieldMatch(title).gaps",
+    "fieldMatch(title).gapLength",
+    "fieldMatch(title).head",
+    "fieldMatch(title).tail",
+    "fieldMatch(title).segments",
+    "fieldMatch(title).occurrence",
+    "fieldMatch(title).weightedOccurrence",
+    "fieldMatch(title).significantOccurrence",
+    "fieldMatch(title).significance",
+    "fieldMatch(title).importance",
+    "fieldMatch(title).relatedness",
+    "fieldMatch(title).matches",
+    "fieldMatch(description).completeness",
+    "fieldMatch(description).proximity",
+    "fieldMatch(description).earliness",
+    "elementCompleteness(bullets).completeness",
+    "elementCompleteness(bullets).queryCompleteness",
+    "elementCompleteness(bullets).fieldCompleteness",
+    "textSimilarity(title).score",
+    "textSimilarity(title).proximity",
+    "textSimilarity(title).order",
+    "textSimilarity(title).queryCoverage",
+    "textSimilarity(title).fieldCoverage",
+    "matches(title)",
+    "matches(bullets)",
+    "matches(description)",
+    "matches(brand)",
+    "queryTermCount",
+    "lexical",
+    "vector"
+  ],
+  "seed": 42,
+  "depth_grid": [
+    {
+      "max_depth": null,
+      "leaves": 3,
+      "min_data_in_leaf": null,
+      "learning_rate": null,
+      "early_stopping": null,
+      "rounds": 100,
+      "rounds_used": 100,
+      "max_tree_depth": 2,
+      "validation_ndcg10_offline": 0.7452,
+      "vs_3x100": null
+    },
+    {
+      "max_depth": null,
+      "leaves": 31,
+      "min_data_in_leaf": null,
+      "learning_rate": null,
+      "early_stopping": null,
+      "rounds": 100,
+      "rounds_used": 100,
+      "max_tree_depth": 17,
+      "validation_ndcg10_offline": 0.7416,
+      "vs_3x100": {
+        "delta": -0.0036446760289374053,
+        "lo": -0.011436359115222061,
+        "hi": 0.004432838100449418,
+        "significant": false,
+        "n": 735
+      }
+    },
+    {
+      "max_depth": 4,
+      "leaves": 15,
+      "min_data_in_leaf": 20,
+      "learning_rate": 0.05,
+      "early_stopping": 100,
+      "rounds": 3000,
+      "rounds_used": 107,
+      "max_tree_depth": 4,
+      "validation_ndcg10_offline": 0.7432,
+      "vs_3x100": {
+        "delta": -0.0019789948707309747,
+        "lo": -0.007304646060017193,
+        "hi": 0.0037070046388342566,
+        "significant": false,
+        "n": 735
+      }
+    },
+    {
+      "max_depth": 4,
+      "leaves": 15,
+      "min_data_in_leaf": 100,
+      "learning_rate": 0.05,
+      "early_stopping": 100,
+      "rounds": 3000,
+      "rounds_used": 156,
+      "max_tree_depth": 4,
+      "validation_ndcg10_offline": 0.7443,
+      "vs_3x100": {
+        "delta": -0.0009645635621817269,
+        "lo": -0.006949092763055729,
+        "hi": 0.004990391216234977,
+        "significant": false,
+        "n": 735
+      }
+    },
+    {
+      "max_depth": 5,
+      "leaves": 31,
+      "min_data_in_leaf": 20,
+      "learning_rate": 0.05,
+      "early_stopping": 100,
+      "rounds": 3000,
+      "rounds_used": 46,
+      "max_tree_depth": 5,
+      "validation_ndcg10_offline": 0.7423,
+      "vs_3x100": {
+        "delta": -0.0028888983053403077,
+        "lo": -0.009489476705529928,
+        "hi": 0.003924123384809303,
+        "significant": false,
+        "n": 735
+      }
+    },
+    {
+      "max_depth": 5,
+      "leaves": 31,
+      "min_data_in_leaf": 100,
+      "learning_rate": 0.05,
+      "early_stopping": 100,
+      "rounds": 3000,
+      "rounds_used": 50,
+      "max_tree_depth": 5,
+      "validation_ndcg10_offline": 0.7424,
+      "vs_3x100": {
+        "delta": -0.002867092850604381,
+        "lo": -0.009490635125776763,
+        "hi": 0.003914710770078564,
+        "significant": false,
+        "n": 735
+      }
+    },
+    {
+      "max_depth": 6,
+      "leaves": 63,
+      "min_data_in_leaf": 20,
+      "learning_rate": 0.05,
+      "early_stopping": 100,
+      "rounds": 3000,
+      "rounds_used": 132,
+      "max_tree_depth": 6,
+      "validation_ndcg10_offline": 0.7411,
+      "vs_3x100": {
+        "delta": -0.004136984231136173,
+        "lo": -0.011616816639312012,
+        "hi": 0.0029926649738240396,
+        "significant": false,
+        "n": 735
+      }
+    },
+    {
+      "max_depth": 6,
+      "leaves": 63,
+      "min_data_in_leaf": 100,
+      "learning_rate": 0.05,
+      "early_stopping": 100,
+      "rounds": 3000,
+      "rounds_used": 73,
+      "max_tree_depth": 6,
+      "validation_ndcg10_offline": 0.7458,
+      "vs_3x100": {
+        "delta": 0.0005789951760026311,
+        "lo": -0.006656728345392098,
+        "hi": 0.00747940971569791,
+        "significant": false,
+        "n": 735
+      }
+    },
+    {
+      "max_depth": 7,
+      "leaves": 127,
+      "min_data_in_leaf": 20,
+      "learning_rate": 0.05,
+      "early_stopping": 100,
+      "rounds": 3000,
+      "rounds_used": 228,
+      "max_tree_depth": 7,
+      "validation_ndcg10_offline": 0.7393,
+      "vs_3x100": {
+        "delta": -0.005963428009377339,
+        "lo": -0.014633427944238563,
+        "hi": 0.0020560581235852717,
+        "significant": false,
+        "n": 735
+      }
+    },
+    {
+      "max_depth": 7,
+      "leaves": 127,
+      "min_data_in_leaf": 100,
+      "learning_rate": 0.05,
+      "early_stopping": 100,
+      "rounds": 3000,
+      "rounds_used": 107,
+      "max_tree_depth": 7,
+      "validation_ndcg10_offline": 0.7417,
+      "vs_3x100": {
+        "delta": -0.0035031243828741176,
+        "lo": -0.01159205569028311,
+        "hi": 0.004430628153033885,
+        "significant": false,
+        "n": 735
+      }
+    },
+    {
+      "max_depth": 8,
+      "leaves": 255,
+      "min_data_in_leaf": 20,
+      "learning_rate": 0.05,
+      "early_stopping": 100,
+      "rounds": 3000,
+      "rounds_used": 59,
+      "max_tree_depth": 8,
+      "validation_ndcg10_offline": 0.7374,
+      "vs_3x100": {
+        "delta": -0.007851110666984643,
+        "lo": -0.01667491767775535,
+        "hi": 0.0006716814448814394,
+        "significant": false,
+        "n": 735
+      }
+    },
+    {
+      "max_depth": 8,
+      "leaves": 255,
+      "min_data_in_leaf": 100,
+      "learning_rate": 0.05,
+      "early_stopping": 100,
+      "rounds": 3000,
+      "rounds_used": 159,
+      "max_tree_depth": 8,
+      "validation_ndcg10_offline": 0.7409,
+      "vs_3x100": {
+        "delta": -0.004341988115106209,
+        "lo": -0.013150056664199184,
+        "hi": 0.004289316665813271,
+        "significant": false,
+        "n": 735
+      }
+    }
+  ],
+  "depth_grid_constants": {
+    "depths": [
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "min_data_in_leaf": [
+      20,
+      100
+    ],
+    "learning_rate": 0.05,
+    "early_stopping": 100,
+    "max_rounds": 3000,
+    "references": [
+      {
+        "leaves": 3,
+        "rounds": 100
+      },
+      {
+        "leaves": 31,
+        "rounds": 100
+      }
+    ]
+  },
+  "bootstrap": {
+    "against": "3 x 100",
+    "resamples": 2000,
+    "seed": 42,
+    "confidence": 0.95,
+    "per_query_ndcg10": "metrics.ndcg_at_k over each validation query's judged pairs, gains kdd; queries with nothing relevant left out"
+  },
+  "note": "The stopping point and the bracket both use the validation split, so the early-stopped rows are read optimistically against the two reference rows, which train a fixed number of rounds.",
+  "offline_judged_only": true,
+  "columns_from": {
+    "path": "chapters/ch06/expected/train-text.json",
+    "sha256": "cafa21a633a308b76d01c655433419bdca3f2cc47d2696e5ef3fee82e9c4b932",
+    "bytes": 7374
+  },
+  "features_csv": {
+    "train": {
+      "path": "builds/esci-us-hard-book-s42-kdd-v4/features/features-train.csv",
+      "sha256": "f30ee2b91c242a7e8c9807b57f28447f01f9b5ff8cd7d852b7a13cd2a03a7b7c",
+      "bytes": 19997291
+    },
+    "validation": {
+      "path": "builds/esci-us-hard-book-s42-kdd-v4/features/features-validation.csv",
+      "sha256": "11a8baa7580b6187c36c671891d845b1719431ca1738daeb049cc579003aab24",
+      "bytes": 8558168
+    }
+  },
+  "deployed_embedders": "unreachable",
+  "host": {
+    "captured_at": "2026-12-02T03:19:07Z",
+    "os": "Darwin 27.2.0",
+    "arch": "arm64",
+    "cpu": "Apple M4 Pro",
+    "cpu_count": 14,
+    "memory_gb": 25.8,
+    "python": "3.11.13",
+    "docker": {
+      "cpus": 4,
+      "memory_gb": 10.4,
+      "server_version": "29.1.3",
+      "runtime": "Rancher Desktop",
+      "runtime_name": "lima-rancher-desktop",
+      "runtime_os": "Alpine Linux v3.23",
+      "context": "rancher-desktop"
+    }
+  }
+}

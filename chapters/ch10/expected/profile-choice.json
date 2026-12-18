@@ -1,0 +1,123 @@
+{
+  "build": "esci-us-hard-book-s42-kdd-v4",
+  "split": "test",
+  "inputs": [
+    {
+      "path": "chapters/ch10/expected/trajectories/llm-query-none-alternative-k3.jsonl",
+      "bytes": 3016648,
+      "sha256": "307110aafb6367b1316912d27270db9c1a7bd81fc2cb8782d51bd70dc83a3e20"
+    },
+    {
+      "path": "chapters/ch10/expected/trajectories/llm-query-vespa-plain-alternative-k3.jsonl",
+      "bytes": 3479198,
+      "sha256": "b5b987d9e603805ecf65322322a2a4c7992d4fb1b707b9373a37c800627727fb"
+    },
+    {
+      "path": "chapters/ch10/expected/trajectories/llm-query-vespa-alternative-k3.jsonl",
+      "bytes": 3450759,
+      "sha256": "d0f098dd52a3a9d886b34f0d11bd3194c0688093fe0b237c55f10df79d0ed956"
+    },
+    {
+      "path": "chapters/ch10/expected/trajectories/llm-query-vespa-alternative-k20.jsonl",
+      "bytes": 3553175,
+      "sha256": "69ccb88d69d23461e8df662c1bdedf88844276e4e4513489ce711606937f0ae5"
+    }
+  ],
+  "common_questions": false,
+  "default_profile": "bm25_tuned",
+  "logs": [
+    {
+      "name": "llm-query-none-alternative-k3",
+      "path": "chapters/ch10/expected/trajectories/llm-query-none-alternative-k3.jsonl",
+      "surface": "query",
+      "k": 3,
+      "model": "gpt-6-sol",
+      "build": "esci-us-hard-book-s42-kdd-v4",
+      "skill": {
+        "source": "none",
+        "chars": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "questions": 872,
+      "statements": 1716,
+      "grouping_calls": 0,
+      "counts": {
+        "no profile named": 1716
+      }
+    },
+    {
+      "name": "llm-query-vespa-plain-alternative-k3",
+      "path": "chapters/ch10/expected/trajectories/llm-query-vespa-plain-alternative-k3.jsonl",
+      "surface": "query",
+      "k": 3,
+      "model": "gpt-6-sol",
+      "build": "esci-us-hard-book-s42-kdd-v4",
+      "skill": {
+        "source": "chapters/ch10/expected/skill-vespa-plain.md",
+        "chars": 4847,
+        "sha256": "f043ee613939e415ceb5624b80d09864c8e4d19f41554644415c4f748d6c58b6"
+      },
+      "questions": 872,
+      "statements": 1731,
+      "grouping_calls": 0,
+      "counts": {
+        "no profile named": 687,
+        "bm25_all": 825,
+        "unranked": 11,
+        "bm25_title": 191,
+        "semantic": 17
+      }
+    },
+    {
+      "name": "llm-query-vespa-alternative-k3",
+      "path": "chapters/ch10/expected/trajectories/llm-query-vespa-alternative-k3.jsonl",
+      "surface": "query",
+      "k": 3,
+      "model": "gpt-6-sol",
+      "build": "esci-us-hard-book-s42-kdd-v4",
+      "skill": {
+        "source": "chapters/ch10/expected/skill-vespa.md",
+        "chars": 8987,
+        "sha256": "fbb2c7ffae4d58dc1e5a196d796478e6ad8c113dcde71a02e48077b49a5db92a"
+      },
+      "questions": 872,
+      "statements": 1744,
+      "grouping_calls": 0,
+      "counts": {
+        "bm25_title": 524,
+        "bm25_tuned": 887,
+        "semantic": 37,
+        "no profile named": 161,
+        "unranked": 6,
+        "hybrid_rrf": 126,
+        "bm25_all": 2,
+        "default": 1
+      }
+    },
+    {
+      "name": "llm-query-vespa-alternative-k20",
+      "path": "chapters/ch10/expected/trajectories/llm-query-vespa-alternative-k20.jsonl",
+      "surface": "query",
+      "k": 20,
+      "model": "gpt-6-sol",
+      "build": "esci-us-hard-book-s42-kdd-v4",
+      "skill": {
+        "source": "chapters/ch10/expected/skill-vespa.md",
+        "chars": 8987,
+        "sha256": "fbb2c7ffae4d58dc1e5a196d796478e6ad8c113dcde71a02e48077b49a5db92a"
+      },
+      "questions": 872,
+      "statements": 1660,
+      "grouping_calls": 0,
+      "counts": {
+        "bm25_tuned": 831,
+        "bm25_title": 587,
+        "no profile named": 123,
+        "semantic": 15,
+        "hybrid_rrf": 101,
+        "unranked": 2,
+        "bm25_all": 1
+      }
+    }
+  ]
+}

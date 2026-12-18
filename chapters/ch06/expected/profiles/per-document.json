@@ -1,0 +1,23 @@
+{
+ "note": "single profiled readings; one query each; times in ms as `vespa inspect profile` prints them",
+ "running-shoes": {
+  "total_count": 2649,
+  "rerank_count": 400,
+  "second_phase_ms": 0.612,
+  "second_phase_ms_per_document": 0.00153,
+  "first_phase_ms_ltr_text_first": 3.856,
+  "first_phase_ms_first_stage": 1.547,
+  "model_in_first_phase_ms_extra": 2.309,
+  "model_in_first_phase_ms_per_document": 0.0008716496791241979
+ },
+ "q39287": {
+  "total_count": 3132,
+  "rerank_count": 400,
+  "second_phase_ms": 0.618,
+  "second_phase_ms_per_document": 0.001545,
+  "first_phase_ms_ltr_text_first": 4.622,
+  "first_phase_ms_first_stage": 1.872,
+  "model_in_first_phase_ms_extra": 2.75,
+  "model_in_first_phase_ms_per_document": 0.0008780332056194125
+ }
+}

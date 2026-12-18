@@ -1,0 +1,40 @@
+
+== 1/5 venv
+   skip  .venv exists (Python 3.11.13)
+   skip  group base already at pinned versions
+   skip  group embed already at pinned versions
+   skip  group ml already at pinned versions
+
+== 2/5 corpus (preset book)
+   skip  builds/esci-us-hard-book-s42-kdd-v4 verifies
+
+== 3/5 container (vespa-book-ch06k, vespaengine/vespa:8.751.13)
+   do    docker run vespaengine/vespa:8.751.13
+   wait  config server... up
+
+== 4/5 application (chapters/ch06/app)
+   do    vespa deploy --wait 300 chapters/ch06/app
+   Success: Deployed 'chapters/ch06/app' with session ID 2
+   WARNING In document-summary 'context' in schema 'product': Fields [snippet] references non-attribute fields: Using this summary will cause disk accesses. Set 'from-disk' on this document-summary to silence this warning.
+   Waiting up to 5m0s for deployment to converge...
+
+== 5/5 documents (want 101341, carrying title_embedding)
+   do    .venv/bin/python shared/tools/feed.py --out chapters/ch06/expected/feed.json  (0 of 101341 documents)
+feeding <WORKDIR>/builds/esci-us-hard-book-s42-kdd-v4/products.jsonl
+  20,096 acknowledged | 240 docs/s
+  40,064 acknowledged | 223 docs/s
+  60,032 acknowledged | 215 docs/s
+  80,000 acknowledged | 207 docs/s
+  100,096 acknowledged | 198 docs/s
+101,341 ok, 0 failed, 0 retried in 513.1s (197 docs/s)
+wrote chapters/ch06/expected/feed.json
+| label | feed | rate |
+|---|---|---|
+| products.jsonl | 8m 33s | 197 docs/s |
+
+
+== at the start of ch06
+   build      builds/esci-us-hard-book-s42-kdd-v4
+   image      vespaengine/vespa:8.751.13
+   documents  101341
+   embedders  embedder=BAAI/bge-small-en-v1.5@5c38ec7c 

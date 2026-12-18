@@ -1,0 +1,151 @@
+{
+  "build": "esci-us-hard-book-s42-kdd-v4",
+  "split": "test",
+  "deployed_embedders": "embedder=BAAI/bge-small-en-v1.5@5c38ec7c, colbert=colbert-ir/colbertv2.0@c1e84128",
+  "source_log": "chapters/ch10/expected/trajectories/rules-alternative-k3.jsonl",
+  "requests_replayed": 1744,
+  "profile": "hybrid_rrf",
+  "warm_up_s": 20.0,
+  "window_s": 60.0,
+  "passes": 1,
+  "update_rate_target": 200.0,
+  "stream_threads": 8,
+  "note": "The model is not involved; retrieval requests only. One pass per cell on an Apple M4 Pro with a 4 CPU / 10 GB container VM (Rancher Desktop); a reader's machine will give other numbers.",
+  "cells": [
+    {
+      "concurrency": 1,
+      "errors": 0,
+      "requests": 3278,
+      "rps": 54.63333333333333,
+      "latency_ms": {
+        "mean": 18.30450695781111,
+        "p50": 14.908374985679984,
+        "p95": 33.06862502358854,
+        "p99": 40.4725419357419,
+        "max": 53.943749982863665
+      }
+    },
+    {
+      "concurrency": 2,
+      "errors": 0,
+      "requests": 6304,
+      "rps": 105.06666666666666,
+      "latency_ms": {
+        "mean": 19.029038064786043,
+        "p50": 16.070124926045537,
+        "p95": 32.790375174954534,
+        "p99": 39.912291103973985,
+        "max": 58.21550008840859
+      }
+    },
+    {
+      "concurrency": 4,
+      "errors": 0,
+      "requests": 10788,
+      "rps": 179.8,
+      "latency_ms": {
+        "mean": 22.245192523018556,
+        "p50": 20.147667033597827,
+        "p95": 39.04525004327297,
+        "p99": 48.03966684266925,
+        "max": 70.14858420006931
+      }
+    },
+    {
+      "concurrency": 1,
+      "errors": 0,
+      "requests": 3339,
+      "rps": 55.65,
+      "latency_ms": {
+        "mean": 17.96520475212258,
+        "p50": 14.466458931565285,
+        "p95": 33.166083972901106,
+        "p99": 40.990459034219384,
+        "max": 142.54850009456277
+      },
+      "update_stream": {
+        "sent": 16000,
+        "errors": 0,
+        "seconds": 80.00689729186706,
+        "achieved_per_second": 199.98275825684902,
+        "latency_ms": {
+          "mean": 27.833557701378595,
+          "p50": 27.145624859258533,
+          "p95": 45.33004201948643,
+          "p99": 52.50733299180865,
+          "max": 336.48333279415965
+        }
+      }
+    },
+    {
+      "concurrency": 2,
+      "errors": 0,
+      "requests": 6651,
+      "rps": 110.85,
+      "latency_ms": {
+        "mean": 18.03583750591453,
+        "p50": 15.016083139926195,
+        "p95": 33.62408303655684,
+        "p99": 41.02991591207683,
+        "max": 55.261499946936965
+      },
+      "update_stream": {
+        "sent": 16008,
+        "errors": 0,
+        "seconds": 80.02763191703707,
+        "achieved_per_second": 200.03090953128728,
+        "latency_ms": {
+          "mean": 27.12683237490776,
+          "p50": 26.027708081528544,
+          "p95": 45.46279087662697,
+          "p99": 52.735083969309926,
+          "max": 76.17870811372995
+        }
+      }
+    },
+    {
+      "concurrency": 4,
+      "errors": 0,
+      "requests": 11152,
+      "rps": 185.86666666666667,
+      "latency_ms": {
+        "mean": 21.52021289836075,
+        "p50": 18.94045784138143,
+        "p95": 38.7104160618037,
+        "p99": 47.7913748472929,
+        "max": 71.86958403326571
+      },
+      "update_stream": {
+        "sent": 16008,
+        "errors": 0,
+        "seconds": 80.03235520794988,
+        "achieved_per_second": 200.0191042535991,
+        "latency_ms": {
+          "mean": 27.05170340733479,
+          "p50": 25.769124971702695,
+          "p95": 45.96924991346896,
+          "p99": 53.22583415545523,
+          "max": 96.6222919523716
+        }
+      }
+    }
+  ],
+  "host": {
+    "captured_at": "2026-11-23T15:16:18Z",
+    "os": "Darwin 24.6.0",
+    "arch": "arm64",
+    "cpu": "Apple M4 Pro",
+    "cpu_count": 14,
+    "memory_gb": 25.8,
+    "python": "3.11.13",
+    "docker": {
+      "cpus": 4,
+      "memory_gb": 10.4,
+      "server_version": "29.1.3",
+      "runtime": "Rancher Desktop",
+      "runtime_name": "lima-rancher-desktop",
+      "runtime_os": "Alpine Linux v3.23",
+      "context": "rancher-desktop"
+    }
+  }
+}

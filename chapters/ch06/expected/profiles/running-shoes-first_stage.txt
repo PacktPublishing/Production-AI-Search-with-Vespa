@@ -1,0 +1,129 @@
+┌─────────┬───────────┐
+│ total   │ 17.000 ms │
+├─────────┼───────────┤
+│ query   │ 15.000 ms │
+│ summary │  1.000 ms │
+│ other   │  1.000 ms │
+└─────────┴───────────┘
+found 1 search
+┌────────┬───────┬───────────────┬───────────────┐
+│ search │ nodes │ back-end time │ document type │
+├────────┼───────┼───────────────┼───────────────┤
+│      0 │     1 │      7.214 ms │ product       │
+└────────┴───────┴───────────────┴───────────────┘
+looking into search #0
+slowest node was: product[0]: 7.214 ms
+┌───────────────┬────────────┐
+│ task          │ product[0] │
+├───────────────┼────────────┤
+│ global filter │   0.061 ms │
+│ ann setup     │   0.002 ms │
+│ matching      │   2.689 ms │
+│ first phase   │   1.547 ms │
+│ second phase  │   0.000 ms │
+└───────────────┴────────────┘
+looking into node product[0]
+┌───────────┬─────────────────────────────────────────────────────────────┐
+│ timestamp │ event                                                       │
+├───────────┼─────────────────────────────────────────────────────────────┤
+│  0.770 ms │ searching for 400 hits at offset 0                          │
+│  0.794 ms │ Start query setup                                           │
+│  0.795 ms │ Deserialize and build query tree                            │
+│  0.829 ms │ Build query execution plan                                  │
+│  1.145 ms │ Optimize query execution plan                               │
+│  1.157 ms │ Perform dictionary lookups and posting lists initialization │
+│  1.179 ms │ Calculate global filter                                     │
+│  1.241 ms │ Global filter matches everything                            │
+│  1.241 ms │ Handle global filter in query execution plan                │
+│  1.243 ms │ Perform ANN search(es)                                      │
+│  2.029 ms │ Optimize query execution plan to account for global filter  │
+│  2.073 ms │ Prepare shared state for multi-threaded rank executors      │
+│  2.095 ms │ Complete query setup                                        │
+│           │ (query execution happens here, analyzed below)              │
+│  7.212 ms │ returning 400 hits from total 2649                          │
+└───────────┴─────────────────────────────────────────────────────────────┘
+ann query details (total setup time was 0.002 ms)
+┌─────────────────────────┬───────────────────────┐
+│ property                │ details               │
+├─────────────────────────┼───────────────────────┤
+│ attribute tensor        │ tensor<float>(x[384]) │
+│ query tensor            │ tensor<float>(x[384]) │
+│ target hits             │                   400 │
+│ explore additional hits │                     0 │
+│ algorithm               │ index top k           │
+│ global filter           │ not calculated        │
+│ found hits              │                   400 │
+└─────────────────────────┴───────────────────────┘
+found 1 thread
+slowest matching and ranking was thread #0: 4.237 ms
+┌──────────────┬───────────┐
+│ task         │ thread #0 │
+├──────────────┼───────────┤
+│ matching     │  2.689 ms │
+│ first phase  │  1.547 ms │
+│ second phase │  0.000 ms │
+└──────────────┴───────────┘
+looking into thread #0
+┌───────────┬──────────────────────────────────┐
+│ timestamp │ event                            │
+├───────────┼──────────────────────────────────┤
+│  2.220 ms │ Start MatchThread::run           │
+│  2.346 ms │ Start match and first phase rank │
+│  6.789 ms │ Create result set                │
+│  6.794 ms │ Wait for result processing token │
+│  6.795 ms │ Start result processing          │
+│  6.828 ms │ Start thread merge               │
+│  6.828 ms │ MatchThread::run Done            │
+└───────────┴──────────────────────────────────┘
+match profiling for thread #0 (total time was 2.689 ms)
+┌───────┬──────────┬─────────┬──────┬────────────────────────────────────────────────────────┐
+│ seeks │ total_ms │ self_ms │ step │ query tree                                             │
+├───────┼──────────┼─────────┼──────┼────────────────────────────────────────────────────────┤
+│  2650 │    2.689 │   0.316 │ S    │  And[44]                                               │
+│  2650 │    2.310 │   0.248 │ S    │  ├── Or[2]                                             │
+│  2568 │    2.040 │   0.354 │ S    │  │   ├── WeakAnd[3]                                    │
+│  2414 │    0.883 │   0.271 │ S    │  │   │   ├── SourceBlender[10]                         │
+│  2632 │    0.251 │   0.158 │ S    │  │   │   │   ├── Or[4]                                 │
+│  1755 │    0.042 │   0.042 │ S    │  │   │   │   │   ├── DiskTerm[6] bullets:running       │
+│  1081 │    0.028 │   0.028 │ S    │  │   │   │   │   ├── DiskTerm[8] description:running   │
+│   826 │    0.021 │   0.021 │ S    │  │   │   │   │   ├── DiskTerm[9] title:running         │
+│    15 │    0.002 │   0.002 │ S    │  │   │   │   │   ├── DiskTerm[5] brand:running         │
+│     3 │    0.001 │   0.001 │ S    │  │   │   │   │   └── DiskTerm[7] color:running         │
+│  2414 │    0.361 │   0.208 │ S    │  │   │   │   ├── Or[11]                                │
+│  1608 │    0.071 │   0.071 │ S    │  │   │   │   │   ├── DiskTerm[13] bullets:running      │
+│  1018 │    0.032 │   0.032 │ S    │  │   │   │   │   ├── DiskTerm[15] description:running  │
+│   815 │    0.049 │   0.049 │ S    │  │   │   │   │   ├── DiskTerm[16] title:running        │
+│    17 │    0.001 │   0.001 │ S    │  │   │   │   │   ├── DiskTerm[12] brand:running        │
+│     3 │    0.000 │   0.000 │ S    │  │   │   │   │   └── DiskTerm[14] color:running        │
+│     0 │    0.000 │   0.000 │ S    │  │   │   │   └── Empty[49]                             │
+│  2084 │    0.804 │   0.208 │ S    │  │   │   └── SourceBlender[29]                         │
+│  2333 │    0.267 │   0.159 │ S    │  │   │       ├── Or[23]                                │
+│  1535 │    0.044 │   0.044 │ S    │  │   │       │   ├── DiskTerm[25] bullets:shoe         │
+│  1240 │    0.034 │   0.034 │ S    │  │   │       │   ├── DiskTerm[28] title:shoe           │
+│   950 │    0.025 │   0.025 │ S    │  │   │       │   ├── DiskTerm[27] description:shoe     │
+│    47 │    0.003 │   0.003 │ S    │  │   │       │   ├── DiskTerm[24] brand:shoe           │
+│     7 │    0.001 │   0.001 │ S    │  │   │       │   └── DiskTerm[26] color:shoe           │
+│  2084 │    0.328 │   0.189 │ S    │  │   │       ├── Or[30]                                │
+│  1434 │    0.041 │   0.041 │ S    │  │   │       │   ├── DiskTerm[32] bullets:shoe         │
+│  1228 │    0.068 │   0.068 │ S    │  │   │       │   ├── DiskTerm[35] title:shoe           │
+│   893 │    0.026 │   0.026 │ S    │  │   │       │   ├── DiskTerm[34] description:shoe     │
+│    48 │    0.004 │   0.004 │ S    │  │   │       │   ├── DiskTerm[31] brand:shoe           │
+│     7 │    0.001 │   0.001 │ S    │  │   │       │   └── DiskTerm[33] color:shoe           │
+│     0 │    0.000 │   0.000 │ S    │  │   │       └── Empty[54]                             │
+│   401 │    0.022 │   0.022 │ S    │  │   └── NearestNeighbor[42]                           │
+│  2649 │    0.063 │   0.063 │ N    │  └── WhiteList[1]                                      │
+└───────┴──────────┴─────────┴──────┴────────────────────────────────────────────────────────┘
+first phase rank profiling for thread #0 (total time was 1.547 ms)
+┌───────┬─────────┬───────────────────────────────────────────────┐
+│ count │ self_ms │ component                                     │
+├───────┼─────────┼───────────────────────────────────────────────┤
+│  2649 │   0.570 │ rank feature closeness(field,title_embedding) │
+│  2649 │   0.317 │ rank feature fieldMatch(title)                │
+│  2649 │   0.253 │ function lexical                              │
+│  2649 │   0.186 │ function firstphase                           │
+│  2649 │   0.114 │ function vector                               │
+│  2649 │   0.055 │ rank feature bm25(title)                      │
+│  2649 │   0.053 │ rank feature matches(brand)                   │
+│     1 │   0.000 │ rank feature query(w_qcomplete)               │
+│     1 │   0.000 │ rank feature query(w_brand)                   │
+└───────┴─────────┴───────────────────────────────────────────────┘

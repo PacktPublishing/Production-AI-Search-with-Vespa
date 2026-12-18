@@ -1,0 +1,110 @@
+{
+  "build": "esci-us-hard-book-s42-kdd-v4",
+  "split": "validation",
+  "model_file": "chapters/ch07/models_native/ltr_second.lgb",
+  "fetch_profile": "features_second",
+  "engine_profile": "ltr_second",
+  "candidates": [
+    10,
+    25,
+    100
+  ],
+  "queries": 735,
+  "limit": null,
+  "rows": [
+    {
+      "n": 10,
+      "fetch_ms": {
+        "p50": 73.51,
+        "p95": 79.402
+      },
+      "ship_score_ms": {
+        "p50": 2.848,
+        "p95": 3.809
+      },
+      "total_external_ms": {
+        "p50": 76.305,
+        "p95": 81.84
+      },
+      "engine_ms": {
+        "p50": 69.546,
+        "p95": 73.339
+      },
+      "bytes_per_request": {
+        "p50": 6275,
+        "p95": 6970
+      }
+    },
+    {
+      "n": 25,
+      "fetch_ms": {
+        "p50": 74.918,
+        "p95": 78.703
+      },
+      "ship_score_ms": {
+        "p50": 2.983,
+        "p95": 3.961
+      },
+      "total_external_ms": {
+        "p50": 78.063,
+        "p95": 82.025
+      },
+      "engine_ms": {
+        "p50": 71.766,
+        "p95": 74.899
+      },
+      "bytes_per_request": {
+        "p50": 15603,
+        "p95": 17194
+      }
+    },
+    {
+      "n": 100,
+      "fetch_ms": {
+        "p50": 79.522,
+        "p95": 83.473
+      },
+      "ship_score_ms": {
+        "p50": 2.034,
+        "p95": 3.662
+      },
+      "total_external_ms": {
+        "p50": 81.818,
+        "p95": 86.042
+      },
+      "engine_ms": {
+        "p50": 75.053,
+        "p95": 79.416
+      },
+      "bytes_per_request": {
+        "p50": 61264,
+        "p95": 67543
+      }
+    }
+  ],
+  "latency_conditions": {
+    "warm": true,
+    "passes": 3,
+    "mock_service_host": "the host machine, not the container VM",
+    "note": "Apple M4 Pro, a 4 CPU / 10 GB container VM (Rancher Desktop). The mock model service runs on the host, not inside the container VM."
+  },
+  "deployed_embedders": "embedder=BAAI/bge-small-en-v1.5@5c38ec7c, colbert=colbert-ir/colbertv2.0@c1e84128",
+  "host": {
+    "captured_at": "2026-11-23T05:35:49Z",
+    "os": "Darwin 24.6.0",
+    "arch": "arm64",
+    "cpu": "Apple M4 Pro",
+    "cpu_count": 14,
+    "memory_gb": 25.8,
+    "python": "3.11.13",
+    "docker": {
+      "cpus": 4,
+      "memory_gb": 10.4,
+      "server_version": "29.1.3",
+      "runtime": "Rancher Desktop",
+      "runtime_name": "lima-rancher-desktop",
+      "runtime_os": "Alpine Linux v3.23",
+      "context": "rancher-desktop"
+    }
+  }
+}
